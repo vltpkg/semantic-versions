@@ -74,6 +74,25 @@ test('throws on too big numeric prerelease value', (t) => {
   t.throws(() => new Version(`1.2.3-beta.${Number.MAX_SAFE_INTEGER}0`))
 })
 
+// One limit for every number in a version: 2^53 - 1. Builds are not numbers.
+test('numeric limit', (t) => {
+  const max = Number.MAX_SAFE_INTEGER
+  t.equal(new Version(`${max}.${max}.${max}`).major, max, 'major, minor and patch may be 2^53 - 1')
+  t.same(new Version(`1.2.3-${max}`).prerelease, [max], 'so may a numeric pre-release identifier')
+  t.throws(() => new Version('9007199254740992.0.0'), '2^53 is too big')
+  t.throws(() => new Version('1.2.3-9007199254740992'), '2^53 is too big in a pre-release')
+  t.same(new Version('1.2.3+9007199254740992').build, ['9007199254740992'], 'a build identifier has no numeric limit')
+  t.throws(() => new Version(`${max}.0.0`).inc('major'), 'incrementing past the limit has no result')
+  t.throws(() => new Version(`1.0.0-${max}`).inc('prerelease'), 'incrementing a pre-release past the limit has no result')
+  t.end()
+})
+
+test('length limit covers the whole reference', (t) => {
+  t.equal(new Version(`${'a'.repeat(250)}@1.0.0`).version, '1.0.0', '256 characters with a context')
+  t.throws(() => new Version(`${'a'.repeat(251)}@1.0.0`), '257 characters with a context')
+  t.end()
+})
+
 test('invalid version numbers', (t) => {
   ['1.2.3.4', 'NOT VALID', 1.2, null, 'Infinity.NaN.Infinity'].forEach((v) => {
     t.throws(() => new Version(v))

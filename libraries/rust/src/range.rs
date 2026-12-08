@@ -3,7 +3,7 @@ use std::str::FromStr;
 
 use crate::identifier::Identifiers;
 use crate::version::{build, numeric, pre_release, split_reference, Cursor, Version};
-use crate::{Error, MAX_LENGTH};
+use crate::{Error, MAX_LENGTH, MAX_SAFE_INTEGER};
 
 /// A comparator operator. `Eq` is written without an operator (`1.2.3`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -617,7 +617,15 @@ fn parse_set(s: &str, input: &str) -> Result<Set, Error> {
         let mut i = 0;
         while i < tokens.len() {
             // `>= 1.2.3`, `~ 1.2`, `^ 1`: an operator separated from its version.
-            if OPERATORS.contains(&&*tokens[i]) && i + 1 < tokens.len() {
+            // Only a partial (a digit or a wildcard) may follow, so `> =1.2.3`
+            // is not `>=1.2.3`.
+            if OPERATORS.contains(&&*tokens[i])
+                && i + 1 < tokens.len()
+                && matches!(
+                    tokens[i + 1].as_bytes()[0],
+                    b'0'..=b'9' | b'x' | b'X' | b'*'
+                )
+            {
                 let joined = format!("{}{}", tokens[i], tokens[i + 1]);
                 comps.extend(comparator_token(&joined, input)?);
                 i += 2;
@@ -629,6 +637,15 @@ fn parse_set(s: &str, input: &str) -> Result<Set, Error> {
         if comps.is_empty() {
             comps.push(Comparator::any());
         }
+    }
+
+    // Desugaring adds one to a part (`^1.2.3` is `<2.0.0-0`). A bound that
+    // would need a number above the limit cannot be written, so the range is
+    // invalid.
+    if comps.iter().any(
+        |c| matches!(&c.version, Some(v) if v.major.max(v.minor).max(v.patch) > MAX_SAFE_INTEGER),
+    ) {
+        return Err(Error::TooLarge(input.to_string()));
     }
 
     // A comparator that can match nothing makes the whole set match nothing.

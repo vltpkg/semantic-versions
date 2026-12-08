@@ -29,7 +29,7 @@ internal static class Scan
 
     /// <summary>
     /// Dot-separated identifiers from i. With pre, all-digit identifiers must have no leading zero
-    /// and be below MaxSafeInteger. Returns the end index, or -1.
+    /// and be at most MaxSafeInteger. Returns the end index, or -1.
     /// </summary>
     public static int Identifiers(ReadOnlySpan<char> s, int i, bool pre)
     {
@@ -50,8 +50,8 @@ internal static class Scan
                 if (l >= 16)
                 {
                     long n = 0;
-                    for (int k = id; k < i && n < MaxSafeInteger; k++) n = n * 10 + (s[k] - '0');
-                    if (n >= MaxSafeInteger) return -1;
+                    for (int k = id; k < i && n <= MaxSafeInteger; k++) n = n * 10 + (s[k] - '0');
+                    if (n > MaxSafeInteger) return -1;
                 }
             }
             if (i < s.Length && s[i] == '.')

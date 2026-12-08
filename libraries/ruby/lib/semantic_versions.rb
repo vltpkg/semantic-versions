@@ -40,10 +40,10 @@ module SemanticVersions
       n.length <= 16 && n.to_i <= MAX_SAFE_INTEGER
     end
 
-    # The JavaScript reference requires numeric pre-release identifiers to be
-    # below MAX_SAFE_INTEGER.
+    # Numeric pre-release identifiers have the same limit as major, minor and
+    # patch: at most MAX_SAFE_INTEGER.
     def pre_safe?(pre)
-      pre.split(".").none? { |i| i.length >= 16 && i.match?(/\A\d+\z/) && i.to_i >= MAX_SAFE_INTEGER }
+      pre.split(".").none? { |i| i.length >= 16 && i.match?(/\A\d+\z/) && i.to_i > MAX_SAFE_INTEGER }
     end
 
     # "0" or digits with no leading zero. A build identifier with a leading zero
@@ -270,7 +270,9 @@ module SemanticVersions
 
     OPERATORS = %w[< <= > >= = ~ ~> ^].freeze
     PREFIXES = [">=", "<=", ">", "<", "="].freeze
-    private_constant :OPERATORS, :PREFIXES
+    # What a partial begins with: a digit or a wildcard.
+    PARTIAL_START_RE = /\A[0-9xX*]/
+    private_constant :OPERATORS, :PREFIXES, :PARTIAL_START_RE
 
     attr_reader :raw, :context
 
@@ -486,7 +488,8 @@ module SemanticVersions
         i = 0
         while i < tokens.length
           # ">= 1.2.3", "~ 1.2": an operator separated from its version.
-          if OPERATORS.include?(tokens[i]) && i + 1 < tokens.length
+          # Only a partial may follow, so "> =1.2.3" is not ">=1.2.3".
+          if OPERATORS.include?(tokens[i]) && i + 1 < tokens.length && tokens[i + 1].match?(PARTIAL_START_RE)
             comps.concat(comparator_token(tokens[i] + tokens[i + 1]))
             i += 2
           else
@@ -495,6 +498,14 @@ module SemanticVersions
           end
         end
         comps = [ANY] if comps.empty?
+      end
+
+      # Desugaring adds one to a part ("^1.2.3" is "<2.0.0-0"). A bound that
+      # would need a number above the limit cannot be written, so the range is
+      # invalid.
+      comps.each do |c|
+        v = c.version
+        invalid! if v && [v.major, v.minor, v.patch].max > MAX_SAFE_INTEGER
       end
 
       # A comparator that can match nothing makes the whole set match nothing.

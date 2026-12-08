@@ -46,7 +46,7 @@ final class Identifiers {
 
     /**
      * Scans dot-separated identifiers from i; returns the end index. With pre, all-digit
-     * identifiers must have no leading zero and be below MAX_SAFE_INTEGER.
+     * identifiers must have no leading zero and be at most MAX_SAFE_INTEGER.
      */
     static int identifiers(String s, int i, boolean pre) throws Syntax {
         int len = s.length();
@@ -65,8 +65,8 @@ final class Identifiers {
                 if (l > 1 && s.charAt(id) == '0') throw Syntax.INSTANCE;
                 if (l >= 16) {
                     long n = 0;
-                    for (int k = id; k < i && n < MAX_SAFE_INTEGER; k++) n = n * 10 + (s.charAt(k) - '0');
-                    if (n >= MAX_SAFE_INTEGER) throw Syntax.INSTANCE;
+                    for (int k = id; k < i && n <= MAX_SAFE_INTEGER; k++) n = n * 10 + (s.charAt(k) - '0');
+                    if (n > MAX_SAFE_INTEGER) throw Syntax.INSTANCE;
                 }
             }
             if (i < len && s.charAt(i) == '.') {
