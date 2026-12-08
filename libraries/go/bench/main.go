@@ -207,6 +207,10 @@ func conformance(l lib) map[string]*tally {
 		for _, c := range cases("desugar") {
 			got, okd := l.desugar(str(c, "input"))
 			pass := okd && got == str(c, "output")
+			if c["output"] == nil {
+				// An output of null marks an input that is not a range.
+				pass = !okd
+			}
 			if acc, has := c["accept"].([]any); has && okd {
 				for _, a := range acc {
 					pass = pass || got == a.(string)

@@ -1806,6 +1806,139 @@
       "version": "1.9.9",
       "expected": true,
       "note": "a trailing x is not a supplied part, so ~>1.2.x is ~>1.2"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.2, <1.5",
+      "version": "0.1.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.2, <1.5",
+      "version": "1.3.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.0.0 <2.0.0 !=1.5.0",
+      "version": "1.5.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.0.0 <2.0.0 !=1.5.0",
+      "version": "1.4.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.0.0 foo",
+      "version": "1.5.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "^1.2.3 latest",
+      "version": "1.5.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.0.0; <2.0.0",
+      "version": "0.5.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.2.3.4 <2",
+      "version": "1.0.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": ">=1.0.0 <2.0.0 || garbage",
+      "version": "1.5.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "garbage || >=1.0.0",
+      "version": "1.5.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "~=1.4",
+      "version": "1.4.5",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "==1.4.*",
+      "version": "1.4.2",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "v1.2",
+      "version": "1.2.3",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "> =1.2.3",
+      "version": "1.2.3",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "1.2.3 - 2.0.0 <3",
+      "version": "1.2.3",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "invalid-range",
+      "range": "- 2.0.0",
+      "version": "2.0.0",
+      "expected": false,
+      "note": "an invalid range is satisfied by nothing"
+    },
+    {
+      "category": "limits",
+      "range": ">=9007199254740991.0.0",
+      "version": "9007199254740991.9007199254740991.9007199254740991",
+      "expected": true,
+      "note": "2^53 - 1 is the largest number"
+    },
+    {
+      "category": "limits",
+      "range": "^9007199254740991.0.0",
+      "version": "9007199254740991.1.0",
+      "expected": false,
+      "note": "the upper bound would need 2^53, so the range is invalid"
+    },
+    {
+      "category": "limits",
+      "range": "<=9007199254740991",
+      "version": "1.0.0",
+      "expected": false,
+      "note": "the upper bound would need 2^53, so the range is invalid"
     }
   ]
 }
