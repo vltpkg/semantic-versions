@@ -64,16 +64,30 @@ module SemanticVersions
   end
   private_constant :Util
 
+  # A context: an optional source, then a name (REFERENCE.bnf).
+  #   source  = lowercase letter, then lowercase letters, digits or "-"
+  #   name    = [ "@" ] segment *( "/" segment )
+  #   segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+  # ASCII only; the first ":" ends the source, so a name never contains one.
+  CONTEXT_RE = %r{\A(?:[a-z][a-z0-9-]*:)?@?[A-Za-z0-9._~+-]+(?:/[A-Za-z0-9._~+-]+)*\z}
+  private_constant :CONTEXT_RE
+
   # Split an optional context off a reference: "npm:react@1.2.3" →
   # ["npm:react", "1.2.3"]. The context ends at the last "@" of the first
   # whitespace-delimited token; an "@" at position 0 means there is none.
+  #
+  # What precedes the "@" has to be a context. If it is not, nothing is split
+  # off: the rest is the whole string, which then fails to parse as a version
+  # or a range because neither contains "@".
   def self.split_reference(value)
     return [nil, value] unless value.include?("@")
 
     i = value =~ /\s/
     head, tail = i ? [value[0...i], value[i..]] : [value, ""]
     at = head.rindex("@")
-    at&.positive? ? [head[0...at], head[(at + 1)..] + tail] : [nil, value]
+    return [nil, value] unless at&.positive? && CONTEXT_RE.match?(head[0...at])
+
+    [head[0...at], head[(at + 1)..] + tail]
   end
 
   # A parsed Semantic Version, optionally scoped to a context.

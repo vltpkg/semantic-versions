@@ -11,6 +11,52 @@ internal static class Scan
     public static bool IsIdentifierChar(char c) =>
         (uint)(c - '0') <= 9 || (uint)((c | 0x20) - 'a') <= 'z' - 'a' || c == '-';
 
+    /// <summary>
+    /// Whether s is a context as REFERENCE.bnf defines it: an optional source, then a name.
+    /// <code>
+    /// context = [ source ":" ] name
+    /// source  = lowercase letter, then lowercase letters, digits or "-"
+    /// name    = [ "@" ] segment *( "/" segment )
+    /// segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+    /// </code>
+    /// The first ":" ends the source, so a name never contains one.
+    /// </summary>
+    public static bool ValidContext(ReadOnlySpan<char> s)
+    {
+        int i = 0;
+        int colon = s.IndexOf(':');
+        if (colon >= 0)
+        {
+            if (colon == 0 || s[0] is < 'a' or > 'z') return false;
+            for (int k = 1; k < colon; k++)
+            {
+                char c = s[k];
+                if (!(c is >= 'a' and <= 'z' || IsDigit(c) || c == '-')) return false;
+            }
+            i = colon + 1;
+        }
+        if (i < s.Length && s[i] == '@') i++;
+        int segment = 0; // length of the segment being read
+        for (; i < s.Length; i++)
+        {
+            char c = s[i];
+            if (c == '/')
+            {
+                if (segment == 0) return false;
+                segment = 0;
+            }
+            else if (IsIdentifierChar(c) || c is '.' or '_' or '~' or '+')
+            {
+                segment++;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return segment > 0;
+    }
+
     /// <summary>"0" or a non-zero digit followed by digits. Returns the end index, or -1.</summary>
     public static int Numeric(ReadOnlySpan<char> s, int i, out long value)
     {

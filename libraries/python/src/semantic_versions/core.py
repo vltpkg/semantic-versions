@@ -97,19 +97,31 @@ def _starts_with(ids: str, prefix: str) -> bool:
     return not prefix or ids == prefix or ids.startswith(prefix + ".")
 
 
+# A context: an optional source, then a name (REFERENCE.bnf).
+#   source  = lowercase letter, then lowercase letters, digits or "-"
+#   name    = [ "@" ] segment *( "/" segment )
+#   segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+# ASCII only; the first ":" ends the source, so a name never contains one.
+_CONTEXT_RE = re.compile(r"(?:[a-z][a-z0-9-]*:)?@?[A-Za-z0-9._~+-]+(?:/[A-Za-z0-9._~+-]+)*\Z")
+
+
 def split_reference(value: str) -> Tuple[Optional[str], str]:
     """Split an optional context off a reference.
 
     ``npm:react@1.2.3`` -> ``("npm:react", "1.2.3")``. The context ends at the
     last ``@`` of the first whitespace-delimited token; an ``@`` at position 0
     (a bare scoped npm name) means there is no context.
+
+    What precedes the ``@`` has to be a context as REFERENCE.bnf defines it. If
+    it is not, nothing is split off: the rest is the whole string, which then
+    fails to parse as a version or a range because neither contains ``@``.
     """
     if "@" not in value:
         return None, value
     m = re.search(r"\s", value)
     head, tail = (value[: m.start()], value[m.start() :]) if m else (value, "")
     at = head.rfind("@")
-    if at > 0:
+    if at > 0 and _CONTEXT_RE.match(head[:at]):
         return head[:at], head[at + 1 :] + tail
     return None, value
 
