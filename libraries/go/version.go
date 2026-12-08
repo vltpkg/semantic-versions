@@ -290,7 +290,7 @@ func numeric(s string, i int) (uint64, int, error) {
 }
 
 // identifiers scans dot-separated identifiers. With pre, all-digit
-// identifiers must have no leading zero and be below MaxSafeInteger.
+// identifiers must have no leading zero and be at most MaxSafeInteger.
 func identifiers(s string, i int, pre bool) (string, int, error) {
 	start := i
 	for {
@@ -316,10 +316,10 @@ func identifiers(s string, i int, pre bool) (string, int, error) {
 			}
 			if l >= 16 {
 				var n uint64
-				for k := id; k < i && n < MaxSafeInteger; k++ {
+				for k := id; k < i && n <= MaxSafeInteger; k++ {
 					n = n*10 + uint64(s[k]-'0')
 				}
-				if n >= MaxSafeInteger {
+				if n > MaxSafeInteger {
 					return "", i, ErrTooLarge
 				}
 			}

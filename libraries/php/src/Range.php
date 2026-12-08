@@ -302,8 +302,9 @@ final class Range implements \Stringable
             $comps = self::hyphen($a, $b);
         } else {
             for ($i = 0; $i < $n; $i++) {
-                // ">= 1.2.3", "~ 1.2": an operator separated from its version.
-                if (isset(self::OPERATORS[$tokens[$i]]) && $i + 1 < $n) {
+                // ">= 1.2.3", "~ 1.2": an operator separated from its version. Only a partial
+                // (a digit or a wildcard) may follow, so "> =1.2.3" is not ">=1.2.3".
+                if (isset(self::OPERATORS[$tokens[$i]]) && $i + 1 < $n && strspn($tokens[$i + 1], '0123456789xX*', 0, 1) === 1) {
                     $c = self::comparatorToken($tokens[$i] . $tokens[$i + 1]);
                     $i++;
                 } else {
@@ -316,6 +317,15 @@ final class Range implements \Stringable
             }
             if ($comps === []) {
                 $comps = [Comparator::any()];
+            }
+        }
+
+        // Desugaring adds one to a part ("^1.2.3" is "<2.0.0-0"). A bound that would need a number
+        // above the limit cannot be written, so the range is invalid.
+        foreach ($comps as $c) {
+            $v = $c->version;
+            if ($v !== null && max($v->major, $v->minor, $v->patch) > Identifiers::MAX_SAFE_INTEGER) {
+                return null;
             }
         }
 

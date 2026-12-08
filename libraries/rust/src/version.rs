@@ -396,7 +396,7 @@ pub(crate) fn numeric(cur: &mut Cursor<'_>, input: &str) -> Result<u64, Error> {
 }
 
 /// Dot-separated identifiers starting at the cursor. With `pre`, all-digit
-/// identifiers must have no leading zero and be below `MAX_SAFE_INTEGER`.
+/// identifiers must have no leading zero and be at most `MAX_SAFE_INTEGER`.
 fn identifiers(cur: &mut Cursor<'_>, input: &str, pre: bool) -> Result<Identifiers, Error> {
     let s = cur.s;
     let start = cur.i;
@@ -420,12 +420,12 @@ fn identifiers(cur: &mut Cursor<'_>, input: &str, pre: bool) -> Result<Identifie
             if len > 1 && s[id_start] == b'0' {
                 return Err(invalid(input));
             }
-            // The JavaScript reference requires num < MAX_SAFE_INTEGER.
+            // The same limit as major, minor and patch.
             if len >= 16 {
                 let n = s[id_start..i].iter().fold(0u64, |n, &c| {
                     n.saturating_mul(10).saturating_add(u64::from(c - b'0'))
                 });
-                if n >= MAX_SAFE_INTEGER {
+                if n > MAX_SAFE_INTEGER {
                     return Err(too_large(input));
                 }
             }
