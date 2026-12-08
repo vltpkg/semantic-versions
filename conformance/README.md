@@ -29,6 +29,11 @@ Two categories check what an implementation refuses:
   accepted, and one more of either is not
   ([Limits](https://semver.xyz/spec/#limits)).
 
+The `context` category does both: it has references whose context fits the
+grammar (`deb:g++@13.2.0`, `@vue/cli@5.0.8`) and ones whose context does not
+(`NPM:react@1.0.0`, `maven:com.google.guava:guava@33.0.0`), which are invalid
+as a whole ([Context](https://semver.xyz/spec/#context)).
+
 Where to find the runners:
 
 - JavaScript: [`libraries/javascript/test/conformance.js`](../libraries/javascript/test/conformance.js)
