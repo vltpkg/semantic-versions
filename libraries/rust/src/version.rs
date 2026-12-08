@@ -49,10 +49,57 @@ impl fmt::Debug for Version {
     }
 }
 
+/// Whether `s` is a context as REFERENCE.bnf defines it: an optional source,
+/// then a name.
+///
+/// ```text
+/// context = [ source ":" ] name
+/// source  = lowercase letter, then lowercase letters, digits or "-"
+/// name    = [ "@" ] segment *( "/" segment )
+/// segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+/// ```
+///
+/// The first `:` ends the source, so a name never contains one.
+fn valid_context(s: &str) -> bool {
+    let s = s.as_bytes();
+    let mut i = 0;
+    if let Some(c) = s.iter().position(|&b| b == b':') {
+        if c == 0 || !s[0].is_ascii_lowercase() {
+            return false;
+        }
+        if !s[1..c]
+            .iter()
+            .all(|&b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        {
+            return false;
+        }
+        i = c + 1;
+    }
+    if s.get(i) == Some(&b'@') {
+        i += 1;
+    }
+    let mut segment = 0usize; // length of the segment being read
+    for &b in &s[i..] {
+        match b {
+            b'/' if segment == 0 => return false,
+            b'/' => segment = 0,
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'+' => {
+                segment += 1;
+            }
+            _ => return false,
+        }
+    }
+    segment > 0
+}
+
 /// Split an optional context off a reference: `npm:react@1.2.3` →
 /// `(Some("npm:react"), "1.2.3")`. The context ends at the last `@` of the first
 /// whitespace-delimited token; a leading `@` (a scoped npm name) is part of the
 /// context, and an `@` at position 0 means there is no context.
+///
+/// What precedes the `@` has to be a context as REFERENCE.bnf defines it. If it
+/// is not, nothing is split off: the rest is the whole input, which then fails
+/// to parse as a version or a range because neither contains `@`.
 pub fn split_reference(input: &str) -> (Option<&str>, std::borrow::Cow<'_, str>) {
     if !input.as_bytes().contains(&b'@') {
         return (None, std::borrow::Cow::Borrowed(input));
@@ -63,7 +110,7 @@ pub fn split_reference(input: &str) -> (Option<&str>, std::borrow::Cow<'_, str>)
         None => (input, ""),
     };
     match head.rfind('@') {
-        Some(at) if at > 0 => {
+        Some(at) if at > 0 && valid_context(&head[..at]) => {
             let rest = &head[at + 1..];
             let rest = if tail.is_empty() {
                 std::borrow::Cow::Borrowed(rest)

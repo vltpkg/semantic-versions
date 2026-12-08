@@ -65,6 +65,10 @@ public final class Version implements Comparable<Version> {
      * Splits an optional context off a reference: {@code npm:react@1.2.3} → {@code ["npm:react",
      * "1.2.3"]}. The context (index 0) is null when there is none. It ends at the last {@code @}
      * of the first whitespace-delimited token; an {@code @} at position 0 means there is none.
+     *
+     * <p>What precedes the {@code @} has to be a context as REFERENCE.bnf defines it. If it is
+     * not, nothing is split off: the rest is the whole string, which then fails to parse as a
+     * version or a range because neither contains {@code @}.
      */
     public static String[] splitReference(String s) {
         if (s.indexOf('@') < 0) return new String[] {null, s};
@@ -78,7 +82,9 @@ public final class Version implements Comparable<Version> {
         String head = space < 0 ? s : s.substring(0, space);
         String tail = space < 0 ? "" : s.substring(space);
         int at = head.lastIndexOf('@');
-        if (at > 0) return new String[] {head.substring(0, at), head.substring(at + 1) + tail};
+        if (at > 0 && Identifiers.validContext(head, at)) {
+            return new String[] {head.substring(0, at), head.substring(at + 1) + tail};
+        }
         return new String[] {null, s};
     }
 

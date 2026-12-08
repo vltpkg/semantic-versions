@@ -627,6 +627,242 @@
       "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1.0.0",
       "valid": false,
       "note": "257 characters, context included"
+    },
+    {
+      "category": "context",
+      "input": "@vue/cli@5.0.8",
+      "valid": true,
+      "context": "@vue/cli",
+      "version": "5.0.8",
+      "note": "a name may begin with @"
+    },
+    {
+      "category": "context",
+      "input": "npm:@vue/cli@5.0.8",
+      "valid": true,
+      "context": "npm:@vue/cli",
+      "version": "5.0.8",
+      "note": "a name may begin with @"
+    },
+    {
+      "category": "context",
+      "input": "maven:com.google.guava/guava@33.0.0",
+      "valid": true,
+      "context": "maven:com.google.guava/guava",
+      "version": "33.0.0",
+      "note": "a namespace is written with /"
+    },
+    {
+      "category": "context",
+      "input": "golang:golang.org/x/text@0.14.0",
+      "valid": true,
+      "context": "golang:golang.org/x/text",
+      "version": "0.14.0",
+      "note": "a namespace is written with /"
+    },
+    {
+      "category": "context",
+      "input": "deb:g++@13.2.0",
+      "valid": true,
+      "context": "deb:g++",
+      "version": "13.2.0",
+      "note": "+ is a name character"
+    },
+    {
+      "category": "context",
+      "input": "cocoapods:GoogleUtilities/NSData+zlib@7.5.2",
+      "valid": true,
+      "context": "cocoapods:GoogleUtilities/NSData+zlib",
+      "version": "7.5.2",
+      "note": "+ is a name character"
+    },
+    {
+      "category": "context",
+      "input": "npm:pkg~name@1.0.0",
+      "valid": true,
+      "context": "npm:pkg~name",
+      "version": "1.0.0",
+      "note": "~ is a name character"
+    },
+    {
+      "category": "context",
+      "input": "nuget:Newtonsoft.Json@13.0.3",
+      "valid": true,
+      "context": "nuget:Newtonsoft.Json",
+      "version": "13.0.3",
+      "note": "a name may contain uppercase letters"
+    },
+    {
+      "category": "context",
+      "input": "x-internal2:billing_core@2.4.0",
+      "valid": true,
+      "context": "x-internal2:billing_core",
+      "version": "2.4.0",
+      "note": "a source may contain digits and hyphens after its first letter"
+    },
+    {
+      "category": "context",
+      "input": "1.0.0@1.0.0",
+      "valid": true,
+      "context": "1.0.0",
+      "version": "1.0.0",
+      "note": "digits and dots are name characters"
+    },
+    {
+      "category": "context",
+      "input": "NPM:react@1.0.0",
+      "valid": false,
+      "note": "a source is lowercase"
+    },
+    {
+      "category": "context",
+      "input": "Npm:react@1.0.0",
+      "valid": false,
+      "note": "a source is lowercase"
+    },
+    {
+      "category": "context",
+      "input": "my_src:pkg@1.0.0",
+      "valid": false,
+      "note": "a source is letters, digits and hyphens"
+    },
+    {
+      "category": "context",
+      "input": "1npm:pkg@1.0.0",
+      "valid": false,
+      "note": "a source begins with a letter"
+    },
+    {
+      "category": "context",
+      "input": "-npm:pkg@1.0.0",
+      "valid": false,
+      "note": "a source begins with a letter"
+    },
+    {
+      "category": "context",
+      "input": ":react@1.0.0",
+      "valid": false,
+      "note": "a source is not empty"
+    },
+    {
+      "category": "context",
+      "input": "npm:@1.0.0",
+      "valid": false,
+      "note": "a name is not empty"
+    },
+    {
+      "category": "context",
+      "input": "@1.0.0",
+      "valid": false,
+      "note": "a context is not empty"
+    },
+    {
+      "category": "context",
+      "input": "npm:@/cli@1.0.0",
+      "valid": false,
+      "note": "a name segment is not empty"
+    },
+    {
+      "category": "context",
+      "input": "npm:a//b@1.0.0",
+      "valid": false,
+      "note": "a name segment is not empty"
+    },
+    {
+      "category": "context",
+      "input": "npm:/a@1.0.0",
+      "valid": false,
+      "note": "a name segment is not empty"
+    },
+    {
+      "category": "context",
+      "input": "npm:a/@1.0.0",
+      "valid": false,
+      "note": "a name segment is not empty"
+    },
+    {
+      "category": "context",
+      "input": "maven:com.google.guava:guava@33.0.0",
+      "valid": false,
+      "note": "the first colon ends the source, and a name has none"
+    },
+    {
+      "category": "context",
+      "input": "oci:localhost:5000/app@1.2.3",
+      "valid": false,
+      "note": "the first colon ends the source, and a name has none"
+    },
+    {
+      "category": "context",
+      "input": "brew:openssl@3@3.2.0",
+      "valid": false,
+      "note": "@ may only begin a name"
+    },
+    {
+      "category": "context",
+      "input": "npm:a@b@1.0.0",
+      "valid": false,
+      "note": "@ may only begin a name"
+    },
+    {
+      "category": "context",
+      "input": "npm:@@x@1.0.0",
+      "valid": false,
+      "note": "@ may only begin a name"
+    },
+    {
+      "category": "context",
+      "input": "npm:a/@b@1.0.0",
+      "valid": false,
+      "note": "@ may only begin a name"
+    },
+    {
+      "category": "context",
+      "input": "npm:it's@1.0.0",
+      "valid": false,
+      "note": "not a name character"
+    },
+    {
+      "category": "context",
+      "input": "npm:a?b@1.0.0",
+      "valid": false,
+      "note": "not a name character"
+    },
+    {
+      "category": "context",
+      "input": "npm:a#b@1.0.0",
+      "valid": false,
+      "note": "not a name character"
+    },
+    {
+      "category": "context",
+      "input": "npm:a!b@1.0.0",
+      "valid": false,
+      "note": "not a name character"
+    },
+    {
+      "category": "context",
+      "input": "npm:a%2Bb@1.0.0",
+      "valid": false,
+      "note": "there is no escaping, and % is not a name character"
+    },
+    {
+      "category": "context",
+      "input": "npm:a b@1.0.0",
+      "valid": false,
+      "note": "a context has no whitespace"
+    },
+    {
+      "category": "context",
+      "input": "mvn:名前@1.0.0",
+      "valid": false,
+      "note": "a context is ASCII"
+    },
+    {
+      "category": "context",
+      "input": "npm:réact@1.0.0",
+      "valid": false,
+      "note": "a context is ASCII"
     }
   ]
 }

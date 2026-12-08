@@ -34,12 +34,20 @@
                     | "-"
                     | "."
                     | "_"
+                    | "~"
+                    | "+"
 
 ; <valid semver> is defined in VERSION.bnf
 ; <range set> is defined in RANGE.bnf
 ; A version core and a range body never contain "@", and a context never
 ; contains whitespace, so the context ends at the last "@" of the first
 ; whitespace-delimited token.
+;
+; What precedes that "@" has to be a <context>. A string in which it is not
+; ("NPM:react@1.0.0", "npm:@1.0.0", "maven:com.google.guava:guava@33.0.0") is
+; invalid as a whole: no version or range is read out of the rest (spec:
+; Context). The first ":" ends the <source>, "@" may only begin a <name>, and
+; there is no escaping.
 
 <lowercase letter> ::= "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j"
                      | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t"
