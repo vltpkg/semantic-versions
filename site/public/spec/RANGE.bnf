@@ -78,10 +78,13 @@
 ;
 ; Pre-release channels: a "- <pre-release>" on a <primitive>, <tilde> or <caret>
 ; is likewise a CHANNEL FILTER on that comparator's [major, minor, patch] tuple,
-; matched as a PREFIX. Stable versions are unaffected; a pre-release is admitted
-; only if some comparator declares a matching channel on its tuple. Pre-releases
-; are excluded by default because they rank BELOW their release (the mirror of
-; build, which ranks above and is therefore included by default).
+; matched as a PREFIX: the comparator's identifiers without trailing numeric
+; ones, which are a counter and count only toward the bound. Stable versions are
+; unaffected; a pre-release is admitted only if some comparator declares a
+; matching channel on its tuple. Pre-releases are excluded by default because
+; they rank BELOW their release (the mirror of build, which ranks above and is
+; therefore included by default).
 ;   ^1.0.0-rc   ->  >=1.0.0-rc <2.0.0-0        (the "rc" channel of 1.0.0; not beta)
+;   ^1.0.0-rc.2 ->  >=1.0.0-rc.2 <2.0.0-0      (the "rc" channel from rc.2; not rc.1)
 ;   ^1.0.0-*    ->  >=1.0.0-0 <2.0.0-0         (any pre-release of the 1.0.0 tuple)
 ;   *-*                                        (any pre-release, any tuple)

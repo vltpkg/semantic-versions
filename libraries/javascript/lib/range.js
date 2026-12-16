@@ -471,8 +471,10 @@ const testSet = (set, version) => {
   //   * `X.Y.Z-*` opts one tuple in for any pre-release (empty-prefix channel).
   //   * a comparator carrying a pre-release (`^1.0.0-rc`, `>=1.2.3-beta`, a
   //     hyphen endpoint, …) opts its tuple in for pre-releases whose identifiers
-  //     *begin with* that comparator's — a prefix channel. So `^1.0.0-rc` admits
-  //     `rc`, `rc.1`, … but never `beta`, and never leaks into 1.5.0's tuple.
+  //     *begin with* that comparator's channel — its identifiers without a
+  //     trailing counter. So `^1.0.0-rc` admits `rc`, `rc.1`, … but never
+  //     `beta`, and never leaks into 1.5.0's tuple; `^1.0.0-rc.2` admits `rc.2`
+  //     and `rc.3` (the bound already excluded `rc.1`).
   if (set.universalPre) {
     return true
   }

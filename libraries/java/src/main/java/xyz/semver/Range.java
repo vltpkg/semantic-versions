@@ -118,11 +118,13 @@ public final class Range {
                 if (anyPre[i] == v.major() && anyPre[i + 1] == v.minor() && anyPre[i + 2] == v.patch()) return true;
             }
             // A pre-release is admitted only by a comparator that declares a channel on the same
-            // tuple whose identifiers it begins with.
+            // tuple whose identifiers it begins with. The channel is the comparator's pre-release
+            // without its trailing counter: "^1.0.0-rc.2" declares "rc", and its bound has already
+            // excluded "rc.1".
             for (Comparator c : comparators) {
                 Version b = c.version;
                 if (b != null && !b.prerelease().isEmpty() && b.sameTuple(v)
-                        && Identifiers.startsWith(v.prerelease(), b.prerelease())) {
+                        && Identifiers.startsWith(v.prerelease(), Identifiers.preChannel(b.prerelease()))) {
                     return true;
                 }
             }

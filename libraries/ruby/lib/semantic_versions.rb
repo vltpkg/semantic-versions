@@ -61,6 +61,16 @@ module SemanticVersions
     def starts_with?(ids, prefix)
       prefix.empty? || ids == prefix || ids.start_with?("#{prefix}.")
     end
+
+    # The channel a comparator's pre-release names: its identifiers without
+    # any trailing numeric ones. Those are a counter, which sets the
+    # comparator's bound and is not part of the channel's name. "rc.2" names
+    # "rc", "beta.2.4" names "beta", and "0" names the empty channel, which
+    # every pre-release of the tuple is on. Only trailing numbers are dropped:
+    # "rc.1.hotfix" names itself.
+    def pre_channel(pre)
+      pre.sub(/(?:(?:\A|\.)\d+)+\z/, "")
+    end
   end
   private_constant :Util
 
@@ -272,11 +282,13 @@ module SemanticVersions
         return true if any_pre.include?([v.major, v.minor, v.patch])
 
         # A pre-release is admitted only by a comparator that declares a
-        # channel on the same tuple whose identifiers it begins with.
+        # channel on the same tuple whose identifiers it begins with. The
+        # channel is the comparator's pre-release without its trailing counter:
+        # "^1.0.0-rc.2" declares "rc", and its bound has already excluded "rc.1".
         comparators.any? do |c|
           b = c.version
           b && !b.pre.empty? && b.major == v.major && b.minor == v.minor && b.patch == v.patch &&
-            Util.starts_with?(v.pre, b.pre)
+            Util.starts_with?(v.pre, Util.pre_channel(b.pre))
         end
       end
     end

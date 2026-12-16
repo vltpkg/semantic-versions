@@ -30,6 +30,18 @@ const inChannel = (build, channel) => {
   return true
 }
 
+// The channel a pre-release names: its identifiers without the trailing
+// numeric ones. `[rc, 2]` names `[rc]`; `[beta, 2, 4]` names `[beta]`; `[0]`
+// names the empty channel, which every pre-release of the tuple is on. Only
+// trailing numbers are dropped: `[rc, 1, hotfix]` keeps all three.
+const channelOf = (ids) => {
+  let end = ids.length
+  while (end > 0 && typeof ids[end - 1] === 'number') {
+    end--
+  }
+  return ids.slice(0, end)
+}
+
 class Comparator {
   constructor (value) {
     if (value instanceof Comparator) {
@@ -67,11 +79,13 @@ class Comparator {
       this.channel = this.semver.build.slice()
       this.core = this.channel.length ? stripBuild(this.semver) : this.semver
       // A pre-release on a comparator declares a *pre-release channel*: a prefix
-      // filter scoped to this comparator's tuple, symmetric with the build
-      // channel above. `^1.0.0-rc` admits `rc`, `rc.1`, … on 1.0.0, never
-      // `beta`. The prefix is the comparator's own pre-release identifiers.
+      // filter scoped to this comparator's tuple. `^1.0.0-rc` admits `rc`,
+      // `rc.1`, … on 1.0.0, never `beta`. The prefix is the comparator's
+      // pre-release identifiers without any trailing numeric ones: those are a
+      // counter, which sets the bound and is not part of the channel's name.
+      // `^1.0.0-rc.2` is the `rc` channel from `rc.2`, so it admits `rc.3`.
       this.isPre = this.semver.prerelease.length > 0
-      this.preChannel = this.isPre ? this.semver.prerelease.slice() : null
+      this.preChannel = this.isPre ? channelOf(this.semver.prerelease) : null
     }
   }
 

@@ -455,9 +455,9 @@ allows minor-level changes if not.
 
 A pre-release on the comparator declares a
 [pre-release channel](#pre-release-channels) on the `1.2.3` tuple. The channel is
-the prefix `beta.2`, so `1.2.3-beta.2` and `1.2.3-beta.2.1` are admitted, but
-`1.2.3-beta.3` (a different sibling) and `1.2.4-beta.2` (a different tuple) are
-not.
+`beta` and the bound is `beta.2`, so `1.2.3-beta.2`, `1.2.3-beta.2.1` and
+`1.2.3-beta.3` are admitted, but `1.2.3-beta.1` (below the bound), `1.2.3-rc.1`
+(a different channel) and `1.2.4-beta.2` (a different tuple) are not.
 
 ### Caret ranges `^1.2.3` `^0.2.5` `^0.0.4`
 
@@ -476,11 +476,11 @@ between `0.2.4` and `0.2.5`; they allow changes that are presumed to be additive
 - `^1.2.3` := `>=1.2.3 <2.0.0-0`
 - `^0.2.3` := `>=0.2.3 <0.3.0-0`
 - `^0.0.3` := `>=0.0.3 <0.0.4-0`
-- `^1.2.3-beta.2` := `>=1.2.3-beta.2 <2.0.0-0`: the pre-release declares a
-  `beta.2` [channel](#pre-release-channels) on the `1.2.3` tuple.
-  `1.2.3-beta.2.4` is admitted; `1.2.3-rc.1` (a different channel) and
-  `1.2.4-beta.2` (a different tuple) are not. Stable releases in range are
-  admitted normally.
+- `^1.2.3-beta.2` := `>=1.2.3-beta.2 <2.0.0-0`: the pre-release declares the
+  `beta` [channel](#pre-release-channels) on the `1.2.3` tuple, from `beta.2`.
+  `1.2.3-beta.2.4` and `1.2.3-beta.3` are admitted; `1.2.3-rc.1` (a different
+  channel) and `1.2.4-beta.2` (a different tuple) are not. Stable releases in
+  range are admitted normally.
 - `^0.0.3-beta` := `>=0.0.3-beta <0.0.4-0`: the `beta` channel on the `0.0.3`
   tuple, so `0.0.3-beta.2` is admitted and `0.0.3-rc.1` is not.
 
@@ -510,9 +510,9 @@ reaches to the next major, where a tilde stops at the next minor.
 - `~>1.2` := `>=1.2.0 <2.0.0-0` (where `~1.2` is `>=1.2.0 <1.3.0-0`)
 - `~>0.2` := `>=0.2.0 <1.0.0-0`
 - `~>1.2.3` := `>=1.2.3 <1.3.0-0` (same as `~1.2.3`)
-- `~>1.2.3-alpha.1` := `>=1.2.3-alpha.1 <1.3.0-0`: the `alpha.1`
-  [channel](#pre-release-channels) on the `1.2.3` tuple (same as
-  `~1.2.3-alpha.1`)
+- `~>1.2.3-alpha.1` := `>=1.2.3-alpha.1 <1.3.0-0`: the `alpha`
+  [channel](#pre-release-channels) on the `1.2.3` tuple, from `alpha.1` (same
+  as `~1.2.3-alpha.1`)
 
 An `x` or `*` in the last position is not a supplied part, so `~>1.2.x` is
 `~>1.2` and `~>1.x` is `~>1`.
@@ -524,21 +524,35 @@ A pre-release is provisional: it ranks *below* its eventual release
 refinement *of* it. Consequently pre-releases are **excluded by default** (a
 range of stable comparators never admits them), and a range opts in by naming
 the pre-release it wants, as in `^1.0.0-rc`. That name is a **channel**: a
-prefix filter scoped to the comparator's `[major, minor, patch]` tuple, exactly
-mirroring a [build channel](#build-channels). There is no global "include
+prefix filter scoped to the comparator's `[major, minor, patch]` tuple, in the
+manner of a [build channel](#build-channels). There is no global "include
 pre-releases" switch; admission is always a property of the range.
 
 1. A range with **no** pre-release token anywhere admits **stable versions
    only**.
-2. A comparator, tilde, or caret carrying a pre-release declares a channel whose
-   prefix is its pre-release identifiers, scoped to its tuple. A pre-release
+2. A comparator, tilde, or caret carrying a pre-release declares a channel on
+   its tuple. The channel's prefix is the comparator's pre-release identifiers
+   **without any trailing numeric identifiers**: those are a counter, a
+   position on the channel and not part of its name. The comparator's own
+   bound still compares the whole pre-release, counter included. A pre-release
    candidate is admitted if and only if it is within the numeric bounds **and**
    its identifiers, compared left to right, **begin with** the prefix of some
    channel declared on the **same** tuple.
    - `^1.0.0-rc` (prefix `rc`) admits `1.0.0-rc`, `1.0.0-rc.1`, `1.0.0-rc.2`;
      never `1.0.0-beta` (different channel) and never `1.5.0-rc` (different
      tuple).
-   - `^1.0.0-rc.2` (prefix `rc.2`) admits the `rc.2` sub-tree only.
+   - `^1.0.0-rc.2` (prefix `rc`, from `rc.2`) admits `1.0.0-rc.2`,
+     `1.0.0-rc.2.1` and `1.0.0-rc.3`; never `1.0.0-rc.1` (below the bound) and
+     never `1.0.0-zeta.1` (different channel, though it ranks higher).
+   - `<1.0.0-rc.3` (prefix `rc`, below `rc.3`) admits `1.0.0-rc` and
+     `1.0.0-rc.2`.
+   - Only trailing numbers are a counter. `^1.0.0-alpha.6r` has the prefix
+     `alpha.6r`, and `^1.0.0-rc.1.hotfix` has the prefix `rc.1.hotfix`.
+   - A pre-release made only of numbers leaves an empty prefix, which every
+     pre-release of the tuple begins with: `^1.0.0-0` admits every pre-release
+     of `1.0.0`, as `^1.0.0-*` does.
+   - One build and its sub-builds are written as two bounds:
+     `>=1.0.0-rc.2 <1.0.0-rc.3`.
 3. Two explicit **wildcards** provide the opt-in that a global flag used to:
    - `X.Y.Z-*` is the empty-prefix channel for one tuple: *any* pre-release of
      that release. `^1.0.0-*` admits `1.0.0-alpha`, `1.0.0-rc.1`, … (plus stable
@@ -555,6 +569,11 @@ pre-releases" switch; admission is always a property of the range.
 - `^1.0.0-rc` := `>=1.0.0-rc <2.0.0-0`: the `rc` channel of `1.0.0`, plus all
   stable up to `<2.0.0`.
 - `~1.2.3-beta` := `>=1.2.3-beta <1.3.0-0`: the `beta` channel of `1.2.3`.
+- `^1.0.0-rc.2` := `>=1.0.0-rc.2 <2.0.0-0`: the `rc` channel of `1.0.0` from
+  `rc.2`, plus all stable up to `<2.0.0`.
+- `1.0.0-alpha.1 - 1.0.0-beta.3` := `>=1.0.0-alpha.1 <=1.0.0-beta.3`: the
+  `alpha` channel from `alpha.1` and the `beta` channel up to `beta.3`, and
+  nothing between them on another channel.
 - `^1.0.0-*` := `>=1.0.0-0 <2.0.0-0` **+** any-pre channel on `1.0.0`: every
   pre-release of `1.0.0`, plus stable `1.x`.
 - `*-*`: any version at all, stable or pre-release.
@@ -564,7 +583,9 @@ pre-releases" switch; admission is always a property of the range.
 > sharing a comparator's tuple (an all-or-nothing, any-prefix rule) and expose a
 > separate `includePrerelease` flag. Scoping to a prefix makes `^1.0.0-alpha`
 > mean the alpha channel, not "everything from alpha onward", and folds the flag
-> into the grammar. This precise, floating model follows NuGet's shipped
+> into the grammar. A trailing number is a position on that channel, so
+> `^1.0.0-alpha.3` is the alpha channel from `alpha.3`: the counter floats and
+> the channel does not. This precise, floating model follows NuGet's shipped
 > behaviour (`1.2.3-alpha.*` prefix floats, `*-*` for everything). Try channels
 > on the [range selector](https://semver.xyz/selector/).
 
@@ -573,8 +594,10 @@ pre-releases" switch; admission is always a property of the range.
 Pre-release and build are the two labels a version can carry, and a range
 selects among them with the **same channel/prefix rule**: identifiers on a
 comparator, matched left-to-right as a prefix, scoped to that comparator's
-tuple. They differ only in their *default*, and that difference follows directly
-from [precedence](#precedence):
+tuple. A pre-release also takes part in the comparator's bound, so a counter at
+its end is a bound and not part of the prefix; a build never takes part in the
+bound, and is matched whole. Beyond that they differ only in their *default*,
+and that difference follows directly from [precedence](#precedence):
 
 | Label | Ranks vs. its release | Meaning | Default in a range | Opt in / narrow with |
 | --- | --- | --- | --- | --- |

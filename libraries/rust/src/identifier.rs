@@ -67,6 +67,12 @@ impl PartialOrd for Identifier<'_> {
     }
 }
 
+/// Identifier-wise prefix test on dot-separated identifiers.
+#[inline]
+fn begins_with(s: &[u8], p: &[u8]) -> bool {
+    p.is_empty() || (s.starts_with(p) && (s.len() == p.len() || s[p.len()] == b'.'))
+}
+
 /// A numeric identifier is `0` or digits with no leading zero; a leading-zero
 /// identifier (which a build may carry) compares as text.
 #[inline]
@@ -190,8 +196,27 @@ impl Identifiers {
     /// `rc` is a prefix of `rc.1` but not of `rc1`).
     #[inline]
     pub fn starts_with(&self, prefix: &Identifiers) -> bool {
-        let (s, p) = (self.bytes(), prefix.bytes());
-        p.is_empty() || (s.starts_with(p) && (s.len() == p.len() || s[p.len()] == b'.'))
+        begins_with(self.bytes(), prefix.bytes())
+    }
+
+    /// True if these identifiers are on the pre-release channel that `bound`
+    /// names: `bound` without its trailing numeric identifiers. Those are a
+    /// counter, which sets a comparator's bound and is not part of the
+    /// channel's name. `rc.2` names `rc`, `beta.2.4` names `beta`, and `0`
+    /// names the empty channel, which every pre-release of the tuple is on.
+    /// Only trailing numbers are dropped: `rc.1.hotfix` names itself.
+    #[inline]
+    pub(crate) fn on_channel_of(&self, bound: &Identifiers) -> bool {
+        let mut channel = bound.bytes();
+        while !channel.is_empty() {
+            let dot = channel.iter().rposition(|&c| c == b'.');
+            let last = dot.map_or(channel, |i| &channel[i + 1..]);
+            if !last.iter().all(u8::is_ascii_digit) {
+                break;
+            }
+            channel = dot.map_or(&[][..], |i| &channel[..i]);
+        }
+        begins_with(self.bytes(), channel)
     }
 
     /// Identifier-wise comparison; a longer list wins when one is a prefix of

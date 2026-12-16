@@ -289,6 +289,26 @@ func compareIdentifier(a, b string) int {
 	return strings.Compare(a, b)
 }
 
+// preChannel returns the channel a comparator's pre-release names: its
+// identifiers without any trailing numeric ones. Those are a counter, which
+// sets the comparator's bound and is not part of the channel's name. "rc.2"
+// names "rc", "beta.2.4" names "beta", and "0" names the empty channel, which
+// every pre-release of the tuple is on. Only trailing numbers are dropped:
+// "rc.1.hotfix" names itself.
+func preChannel(pre string) string {
+	for pre != "" {
+		i := strings.LastIndexByte(pre, '.')
+		if !isNumeric(pre[i+1:]) {
+			break
+		}
+		if i < 0 {
+			return ""
+		}
+		pre = pre[:i]
+	}
+	return pre
+}
+
 // hasIdentifierPrefix reports whether prefix's identifiers begin ids
 // ("rc" begins "rc.1" but not "rc1").
 func hasIdentifierPrefix(ids, prefix string) bool {

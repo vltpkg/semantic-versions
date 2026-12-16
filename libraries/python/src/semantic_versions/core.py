@@ -97,6 +97,21 @@ def _starts_with(ids: str, prefix: str) -> bool:
     return not prefix or ids == prefix or ids.startswith(prefix + ".")
 
 
+def _pre_channel(pre: str) -> str:
+    """The channel a comparator's pre-release names: its identifiers without
+    any trailing numeric ones.
+
+    Those are a counter, which sets the comparator's bound and is not part of
+    the channel's name. `rc.2` names `rc`, `beta.2.4` names `beta`, and `0`
+    names the empty channel, which every pre-release of the tuple is on. Only
+    trailing numbers are dropped: `rc.1.hotfix` names itself.
+    """
+    ids = pre.split(".")
+    while ids and _is_numeric(ids[-1]):
+        ids.pop()
+    return ".".join(ids)
+
+
 # A context: an optional source, then a name (REFERENCE.bnf).
 #   source  = lowercase letter, then lowercase letters, digits or "-"
 #   name    = [ "@" ] segment *( "/" segment )
@@ -513,11 +528,13 @@ class _Set:
         if t in self.any_pre:
             return True
         # A pre-release is admitted only by a comparator that declares a
-        # channel on the same tuple whose identifiers it begins with.
+        # channel on the same tuple whose identifiers it begins with. The
+        # channel is the comparator's pre-release without its trailing counter:
+        # `^1.0.0-rc.2` declares `rc`, and its bound has already excluded `rc.1`.
         for c in self.comparators:
             b = c.version
             if b is not None and b.pre and (b.major, b.minor, b.patch) == t:
-                if _starts_with(v.pre, b.pre):
+                if _starts_with(v.pre, _pre_channel(b.pre)):
                     return True
         return False
 

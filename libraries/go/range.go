@@ -101,10 +101,12 @@ func (s *set) test(v Version) bool {
 		}
 	}
 	// A pre-release is admitted only by a comparator that declares a channel
-	// on the same tuple whose identifiers it begins with.
+	// on the same tuple whose identifiers it begins with. The channel is the
+	// comparator's pre-release without its trailing counter: "^1.0.0-rc.2"
+	// declares "rc", and its bound has already excluded "rc.1".
 	for i := range s.comparators {
 		b := s.comparators[i].Version
-		if !s.comparators[i].Any && b.Pre != "" && b.sameTuple(v) && hasIdentifierPrefix(v.Pre, b.Pre) {
+		if !s.comparators[i].Any && b.Pre != "" && b.sameTuple(v) && hasIdentifierPrefix(v.Pre, preChannel(b.Pre)) {
 			return true
 		}
 	}
