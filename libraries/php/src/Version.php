@@ -61,9 +61,24 @@ final class Version implements \Stringable
     }
 
     /**
+     * A context: an optional source, then a name (REFERENCE.bnf).
+     *
+     *   source  = lowercase letter, then lowercase letters, digits or "-"
+     *   name    = [ "@" ] segment *( "/" segment )
+     *   segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+     *
+     * ASCII only; the first ":" ends the source, so a name never contains one.
+     */
+    private const CONTEXT_RE = '{\\A(?:[a-z][a-z0-9-]*:)?@?[A-Za-z0-9._~+-]+(?:/[A-Za-z0-9._~+-]+)*\\z}D';
+
+    /**
      * Split an optional context off a reference: "npm:react@1.2.3" → ["npm:react", "1.2.3"]. The
      * context ends at the last "@" of the first whitespace-delimited token; an "@" at position 0
      * means there is none.
+     *
+     * What precedes the "@" has to be a context as REFERENCE.bnf defines it. If it is not, nothing
+     * is split off: the rest is the whole string, which then fails to parse as a version or a range
+     * because neither contains "@".
      *
      * @return array{0: ?string, 1: string}
      */
@@ -80,7 +95,10 @@ final class Version implements \Stringable
         }
         $at = strrpos($head, '@');
         if ($at !== false && $at > 0) {
-            return [substr($head, 0, $at), substr($head, $at + 1) . $tail];
+            $context = substr($head, 0, $at);
+            if (preg_match(self::CONTEXT_RE, $context) === 1) {
+                return [$context, substr($head, $at + 1) . $tail];
+            }
         }
         return [null, $s];
     }

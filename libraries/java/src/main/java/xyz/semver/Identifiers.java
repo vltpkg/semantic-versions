@@ -131,6 +131,47 @@ final class Identifiers {
                 || (ids.startsWith(prefix) && (ids.length() == prefix.length() || ids.charAt(prefix.length()) == '.'));
     }
 
+    /**
+     * Whether the first {@code end} characters of s are a context as REFERENCE.bnf defines it: an
+     * optional source, then a name.
+     *
+     * <pre>
+     * context = [ source ":" ] name
+     * source  = lowercase letter, then lowercase letters, digits or "-"
+     * name    = [ "@" ] segment *( "/" segment )
+     * segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+     * </pre>
+     *
+     * The first ":" ends the source, so a name never contains one.
+     */
+    static boolean validContext(String s, int end) {
+        int i = 0;
+        int colon = s.indexOf(':');
+        if (colon >= 0 && colon < end) {
+            if (colon == 0 || s.charAt(0) < 'a' || s.charAt(0) > 'z') return false;
+            for (int k = 1; k < colon; k++) {
+                char c = s.charAt(k);
+                if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) return false;
+            }
+            i = colon + 1;
+        }
+        if (i < end && s.charAt(i) == '@') i++;
+        int segment = 0; // length of the segment being read
+        for (; i < end; i++) {
+            char c = s.charAt(i);
+            if (c == '/') {
+                if (segment == 0) return false;
+                segment = 0;
+            } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                    || c == '-' || c == '.' || c == '_' || c == '~' || c == '+') {
+                segment++;
+            } else {
+                return false;
+            }
+        }
+        return segment > 0;
+    }
+
     static boolean isSpace(char c) {
         return Character.isWhitespace(c) || Character.isSpaceChar(c);
     }

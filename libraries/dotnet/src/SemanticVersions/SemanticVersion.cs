@@ -69,6 +69,11 @@ public sealed class SemanticVersion : IComparable<SemanticVersion>, IEquatable<S
     /// <c>1.2.3</c>). The context ends at the last <c>@</c> of the first whitespace-delimited
     /// token; an <c>@</c> at position 0 means there is none.
     /// </summary>
+    /// <remarks>
+    /// What precedes the <c>@</c> has to be a context as REFERENCE.bnf defines it. If it is not,
+    /// nothing is split off: the remainder is the whole string, which then fails to parse as a
+    /// version or a range because neither contains <c>@</c>.
+    /// </remarks>
     public static (string? Context, string Remainder) SplitReference(string s)
     {
         if (s.IndexOf('@') < 0) return (null, s);
@@ -80,7 +85,7 @@ public sealed class SemanticVersion : IComparable<SemanticVersion>, IEquatable<S
         string head = space < 0 ? s : s[..space];
         string tail = space < 0 ? "" : s[space..];
         int at = head.LastIndexOf('@');
-        return at > 0 ? (head[..at], head[(at + 1)..] + tail) : (null, s);
+        return at > 0 && Scan.ValidContext(head.AsSpan(0, at)) ? (head[..at], head[(at + 1)..] + tail) : (null, s);
     }
 
     private static SemanticVersion? ScanCore(ReadOnlySpan<char> s, string? source, string? context)

@@ -1939,6 +1939,48 @@
       "version": "1.0.0",
       "expected": false,
       "note": "the upper bound would need 2^53, so the range is invalid"
+    },
+    {
+      "category": "context",
+      "range": "deb:g++@^13",
+      "version": "deb:g++@13.2.0",
+      "expected": true,
+      "note": "+ is a name character"
+    },
+    {
+      "category": "context",
+      "range": "@vue/cli@^5",
+      "version": "@vue/cli@5.0.8",
+      "expected": true,
+      "note": "a name may begin with @"
+    },
+    {
+      "category": "context",
+      "range": "NPM:react@^18",
+      "version": "NPM:react@18.2.0",
+      "expected": false,
+      "note": "a reference with an invalid context matches nothing"
+    },
+    {
+      "category": "context",
+      "range": "npm:react@^18",
+      "version": "NPM:react@18.2.0",
+      "expected": false,
+      "note": "a reference with an invalid context matches nothing"
+    },
+    {
+      "category": "context",
+      "range": "^18",
+      "version": "NPM:react@18.2.0",
+      "expected": false,
+      "note": "a reference with an invalid context is not a version"
+    },
+    {
+      "category": "context",
+      "range": "maven:com.google.guava:guava@^33",
+      "version": "maven:com.google.guava:guava@33.0.0",
+      "expected": false,
+      "note": "a reference with an invalid context matches nothing"
     }
   ]
 }

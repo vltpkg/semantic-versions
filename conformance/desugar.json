@@ -830,6 +830,48 @@
       "input": "npm:react@>=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "output": null,
       "note": "257 characters, context included"
+    },
+    {
+      "category": "context",
+      "input": "npm:react@^18",
+      "output": ">=18.0.0 <19.0.0-0",
+      "note": "a range may carry a context"
+    },
+    {
+      "category": "context",
+      "input": "deb:g++@>=13 <14",
+      "output": ">=13.0.0 <14.0.0-0",
+      "note": "a range may carry a context"
+    },
+    {
+      "category": "context",
+      "input": "npm:react@",
+      "output": "*",
+      "note": "a context with an empty range is any version of it"
+    },
+    {
+      "category": "context",
+      "input": "NPM:react@^18",
+      "output": null,
+      "note": "an invalid context invalidates the range"
+    },
+    {
+      "category": "context",
+      "input": "maven:com.google.guava:guava@^33",
+      "output": null,
+      "note": "an invalid context invalidates the range"
+    },
+    {
+      "category": "context",
+      "input": "npm:@^1.0.0",
+      "output": null,
+      "note": "an invalid context invalidates the range"
+    },
+    {
+      "category": "context",
+      "input": "npm:a%2Bb@^1.0.0 || ^2.0.0",
+      "output": null,
+      "note": "an invalid context invalidates the range"
     }
   ]
 }

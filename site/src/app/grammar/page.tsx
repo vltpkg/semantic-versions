@@ -91,7 +91,9 @@ export default function Page() {
             ecosystem qualifies a context with a <strong>source</strong> (<code>source:name</code>), so the same grammar
             names artifacts anywhere: <code>npm:react@18.2.0</code>, <code>pypi:flask@3.0.0</code>,{" "}
             <code>gem:rails@7.1.3</code>, <code>golang:golang.org/x/text@0.14.0</code>. A context never contains
-            whitespace and a version never contains <code>@</code>, so the split is unambiguous.
+            whitespace and a version never contains <code>@</code>, so the split is unambiguous. What precedes the{" "}
+            <code>@</code> has to fit this grammar: a string in which it does not, such as{" "}
+            <code>NPM:react@1.0.0</code>, is <a href="/spec/#context">invalid as a whole</a>.
           </p>
           <div className="grammar-actions">
             <a className="btn btn-ghost" href="/spec/REFERENCE.bnf" download="">
@@ -116,7 +118,7 @@ export default function Page() {
 
 <name segment>    ::= <name character> +
 
-<name character>  ::= <letter> | <digit> | "-" | "." | "_"`}</Bnf>
+<name character>  ::= <letter> | <digit> | "-" | "." | "_" | "~" | "+"`}</Bnf>
           <p className="caption left">
             Context is identity, not precedence: it never changes how versions order. It scopes a range to a{" "}
             <a href="/spec/#contextual-sets">Contextual Set</a>, so <code>npm:react@^1.2.3</code> admits only versions

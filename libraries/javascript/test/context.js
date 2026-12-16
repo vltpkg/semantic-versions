@@ -82,3 +82,43 @@ test('context flows through satisfies and maxSatisfying', t => {
     'maxSatisfying stays within the context and picks the highest')
   t.end()
 })
+
+// A context has one spelling (REFERENCE.bnf). What precedes the `@` is either a
+// context or the whole string is invalid: nothing is read out of the rest.
+test('a context has to fit the grammar', (t) => {
+  const valid = [
+    ['npm:react@1.0.0', 'npm:react'],
+    ['@vue/cli@5.0.8', '@vue/cli'],
+    ['npm:@vue/cli@5.0.8', 'npm:@vue/cli'],
+    ['maven:com.google.guava/guava@33.0.0', 'maven:com.google.guava/guava'],
+    ['deb:g++@13.2.0', 'deb:g++'],
+    ['npm:pkg~name@1.0.0', 'npm:pkg~name'],
+    ['x-internal2:billing_core@2.4.0', 'x-internal2:billing_core']
+  ]
+  for (const [reference, context] of valid) {
+    t.equal(new Version(reference).context, context, `${reference} has the context ${context}`)
+  }
+
+  const invalid = [
+    'NPM:react@1.0.0',
+    'my_src:pkg@1.0.0',
+    '1npm:pkg@1.0.0',
+    ':react@1.0.0',
+    'npm:@1.0.0',
+    'npm:a//b@1.0.0',
+    'npm:a/@1.0.0',
+    'maven:com.google.guava:guava@33.0.0',
+    'brew:openssl@3@3.2.0',
+    "npm:it's@1.0.0",
+    'npm:a%2Bb@1.0.0',
+    'mvn:\u540d\u524d@1.0.0'
+  ]
+  for (const reference of invalid) {
+    t.throws(() => new Version(reference), TypeError, `${reference} is not a version`)
+    t.throws(() => new Range(reference.replace(/@[^@]*$/, '@^1')), TypeError, `${reference} does not scope a range`)
+    t.same(splitReference(reference), { context: null, rest: reference }, `nothing is split off ${reference}`)
+  }
+  t.notOk(satisfies('NPM:react@18.2.0', 'NPM:react@^18'), 'an invalid context matches nothing')
+  t.notOk(satisfies('NPM:react@18.2.0', '^18'), 'a reference with an invalid context is not a version')
+  t.end()
+})

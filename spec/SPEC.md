@@ -183,7 +183,8 @@ and rejects the same input.
 
 3. A version or a [range](#ranges) **MUST NOT** be longer than 256 characters.
    The limit covers the whole string as written, including a
-   [context](#context) and its `@`.
+   [context](#context) and its `@`. Every character of a version, a range and
+   a context is ASCII, so the count is the same in characters and in bytes.
 
 4. A range **MUST** be rejected when a number written in it exceeds the limit
    in rule 1, and when [desugaring](#advanced-range-syntax) it would need one
@@ -238,7 +239,7 @@ any other named artifact. It scopes a version with an `@` separator
 (`context@MAJOR.MINOR.PATCH-PRE+BUILD`), so that where a bare `1.2.3` is
 ambiguous, `app@1.2.3-canary.1+sha.1a8c…` names a specific build of a specific
 thing. A version never contains `@`, so the context is everything before the
-last one; a name may itself contain `@`, as an npm scope does.
+last one; a name may itself begin with `@`, as an npm scope does.
 
 Context is deliberately **ecosystem-agnostic**. Everything above (the version
 grammar, precedence, sets and ranges) makes no assumption about where a version
@@ -247,11 +248,37 @@ written `source:name`, which names the origin or ecosystem. The same rules then
 apply identically everywhere: `npm:react@18.2.0`, `pypi:flask@3.0.0`,
 `gem:rails@7.1.3`, `cargo:serde@1.0.203`, `golang:golang.org/x/text@0.14.0`.
 
-A source is a lowercase token, and a name keeps whatever namespace its
-ecosystem uses, such as an npm scope or a Maven group: `npm:@vue/cli@5.0.8`,
-`maven:com.google.guava/guava@33.0.0`. A private origin is a source like any
-other: `internal:billing@2.4.0`. Source-qualified contexts are what the
+A name keeps whatever namespace its ecosystem uses, such as an npm scope or a
+Maven group: `npm:@vue/cli@5.0.8`, `maven:com.google.guava/guava@33.0.0`. A
+private origin is a source like any other: `internal:billing@2.4.0`.
+Source-qualified contexts are what the
 [extensions](https://semver.xyz/extensions/) build on.
+
+A context is written one way, so that two references to the same thing are the
+same string:
+
+1. A **source** is a lowercase letter followed by any number of lowercase
+   letters, digits and hyphens: `npm`, `pypi`, `x-internal`. The first `:` in
+   a context ends its source.
+
+2. A **name** is one or more segments separated by `/`, and **MAY** begin with
+   `@`. A segment is one or more letters, digits, `-`, `.`, `_`, `~` and `+`,
+   and **MUST NOT** be empty. A namespace is written with `/`, whatever
+   separator its ecosystem uses elsewhere.
+
+   Example: `deb:g++`, `@vue/cli`, `maven:com.google.guava/guava`
+
+3. Nothing else may appear in a context: no whitespace, no other punctuation,
+   no character outside ASCII, and no `:` or `@` beyond the two places above.
+   This specification defines no escape for them, so a name that needs one
+   cannot be written as a context.
+
+   Example: `NPM:react`, `npm:@`, `maven:com.google.guava:guava`,
+   `brew:openssl@3` and `npm:a%2Bb` are not contexts.
+
+4. A version or a range whose context breaks these rules is invalid as a
+   whole. An implementation **MUST** reject it, and **MUST NOT** read a
+   version or a range out of the rest.
 
 ### SubSets
 

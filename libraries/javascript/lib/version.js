@@ -1,5 +1,12 @@
 import { NUMERIC, MAX_LENGTH, MAX_SAFE_INTEGER } from './regex.js'
 
+// A context, as REFERENCE.bnf defines it: an optional source, then a name.
+//   source  = lowercase letter, then lowercase letters, digits or "-"
+//   name    = [ "@" ] segment *( "/" segment )
+//   segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+// ASCII only. The first ":" ends the source, so a name never contains one.
+const CONTEXT = /^(?:[a-z][a-z0-9-]*:)?@?[A-Za-z0-9._~+-]+(?:\/[A-Za-z0-9._~+-]+)*$/
+
 // A *reference* is an optional context and an `@`-separated version (or, for a
 // Range, a range body): `context@1.2.3`. The context is the identity a version
 // belongs to (a package, module, image, crate, service, …), optionally
@@ -8,6 +15,12 @@ import { NUMERIC, MAX_LENGTH, MAX_SAFE_INTEGER } from './regex.js'
 // contains whitespace, so the separator is the last `@` in the first
 // whitespace-delimited chunk. A scoped npm name (`@scope/pkg`) keeps its
 // leading `@` as part of the context.
+//
+// What precedes the `@` has to be a context. If it is not, nothing is split
+// off: `rest` is the whole string, which then fails to parse as a version or a
+// range because neither contains `@`. So `NPM:react@1.0.0`, `npm:@1.0.0` and
+// `maven:com.google.guava:guava@33.0.0` are invalid, not references with an
+// odd context.
 export const splitReference = (str) => {
   if (typeof str !== 'string') {
     return { context: null, rest: str }
@@ -16,7 +29,7 @@ export const splitReference = (str) => {
   const head = firstSpace === -1 ? str : str.slice(0, firstSpace)
   const tail = firstSpace === -1 ? '' : str.slice(firstSpace)
   const at = head.lastIndexOf('@')
-  if (at <= 0) {
+  if (at <= 0 || !CONTEXT.test(head.slice(0, at))) {
     return { context: null, rest: str }
   }
   return { context: head.slice(0, at), rest: head.slice(at + 1) + tail }

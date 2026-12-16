@@ -79,6 +79,10 @@ func MustParse(s string) Version {
 // "npm:react@1.2.3" → ("npm:react", "1.2.3"). The context ends at the last
 // "@" of the first whitespace-delimited token; an "@" at position 0 means
 // there is no context.
+//
+// What precedes the "@" has to be a context (see validContext). If it is
+// not, nothing is split off: the rest is the whole string, which then fails
+// to parse as a version or a range because neither contains "@".
 func SplitReference(s string) (context, rest string) {
 	if strings.IndexByte(s, '@') < 0 {
 		return "", s
@@ -87,10 +91,53 @@ func SplitReference(s string) (context, rest string) {
 	if i := strings.IndexFunc(s, unicode.IsSpace); i >= 0 {
 		head, tail = s[:i], s[i:]
 	}
-	if at := strings.LastIndexByte(head, '@'); at > 0 {
+	if at := strings.LastIndexByte(head, '@'); at > 0 && validContext(head[:at]) {
 		return head[:at], head[at+1:] + tail
 	}
 	return "", s
+}
+
+// validContext reports whether s is a context as REFERENCE.bnf defines it:
+// an optional source, then a name.
+//
+//	context = [ source ":" ] name
+//	source  = lowercase letter, then lowercase letters, digits or "-"
+//	name    = [ "@" ] segment *( "/" segment )
+//	segment = one or more of A-Z a-z 0-9 "-" "." "_" "~" "+"
+//
+// The first ":" ends the source, so a name never contains one.
+func validContext(s string) bool {
+	i := 0
+	if c := strings.IndexByte(s, ':'); c >= 0 {
+		if c == 0 || s[0] < 'a' || s[0] > 'z' {
+			return false
+		}
+		for k := 1; k < c; k++ {
+			if ch := s[k]; !(ch >= 'a' && ch <= 'z' || ch-'0' <= 9 || ch == '-') {
+				return false
+			}
+		}
+		i = c + 1
+	}
+	if i < len(s) && s[i] == '@' {
+		i++
+	}
+	segment := 0 // length of the segment being read
+	for ; i < len(s); i++ {
+		switch ch := s[i]; {
+		case ch == '/':
+			if segment == 0 {
+				return false
+			}
+			segment = 0
+		case ch >= 'a' && ch <= 'z', ch >= 'A' && ch <= 'Z', ch-'0' <= 9,
+			ch == '-', ch == '.', ch == '_', ch == '~', ch == '+':
+			segment++
+		default:
+			return false
+		}
+	}
+	return segment > 0
 }
 
 // IsPrerelease reports whether v has a pre-release.
