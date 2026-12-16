@@ -34,9 +34,11 @@
 ;   >=1.0.0+win   satisfied by 1.4.2+win.x64, not by 1.4.2+linux.x64 or 1.4.2
 ;
 ; A "- <pre-release>" on a comparator is likewise a CHANNEL FILTER, scoped to
-; the comparator's [major, minor, patch] tuple and matched as a PREFIX. Stable
-; versions are unaffected; a pre-release candidate is admitted only if its
-; identifiers begin with the channel's, on the same tuple. Pre-releases are
-; excluded by default (they rank below their release); "-*" admits any
-; pre-release of the tuple.
-;   >=1.0.0-rc   admits 1.0.0-rc, 1.0.0-rc.1, …; never 1.0.0-beta
+; the comparator's [major, minor, patch] tuple and matched as a PREFIX: the
+; comparator's identifiers without trailing numeric ones, which are a counter
+; and count only toward the bound. Stable versions are unaffected; a
+; pre-release candidate is admitted only if its identifiers begin with the
+; channel's, on the same tuple. Pre-releases are excluded by default (they rank
+; below their release); "-*" admits any pre-release of the tuple.
+;   >=1.0.0-rc     admits 1.0.0-rc, 1.0.0-rc.1, …; never 1.0.0-beta
+;   >=1.0.0-rc.2   admits 1.0.0-rc.2, 1.0.0-rc.3, …; never 1.0.0-rc.1
