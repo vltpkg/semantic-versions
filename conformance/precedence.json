@@ -310,6 +310,41 @@
       "b": "1.0.0-alpha+001",
       "expected": -1,
       "note": "a build identifier with a leading zero is not numeric: it compares as text"
+    },
+    {
+      "category": "limits",
+      "a": "9007199254740991.0.0",
+      "b": "9007199254740990.0.0",
+      "expected": 1,
+      "note": "compared exactly at the limit"
+    },
+    {
+      "category": "limits",
+      "a": "1.0.0-9007199254740991",
+      "b": "1.0.0-9007199254740990",
+      "expected": 1,
+      "note": "compared exactly at the limit"
+    },
+    {
+      "category": "limits",
+      "a": "1.0.0+9007199254740993",
+      "b": "1.0.0+9007199254740992",
+      "expected": 1,
+      "note": "numeric build identifiers compare exactly, however large"
+    },
+    {
+      "category": "limits",
+      "a": "1.0.0+99999999999999999999",
+      "b": "1.0.0+100000000000000000000",
+      "expected": -1,
+      "note": "numeric build identifiers compare exactly, however large"
+    },
+    {
+      "category": "limits",
+      "a": "1.0.0+9999999999999999999999999999999999999999",
+      "b": "1.0.0+9999999999999999999999999999999999999998",
+      "expected": 1,
+      "note": "numeric build identifiers compare exactly, however large"
     }
   ]
 }

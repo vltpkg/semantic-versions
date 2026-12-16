@@ -39,7 +39,8 @@ Optional labels for a pre-release and build extend the format:
    are non-negative integers, and **MUST NOT** contain leading zeroes. `X` is the
    major version, `Y` is the minor version, and `Z` is the patch version. Each
    element **MUST** increase numerically. For instance: `1.9.0` → `1.10.0` →
-   `1.11.0`.
+   `1.11.0`. The largest value an element may take is given in
+   [Limits](#limits).
 
 3. Once a versioned package has been released, the contents of that version
    **MUST NOT** be modified. Any modifications **MUST** be released as a new
@@ -158,6 +159,40 @@ Precedence refers to how versions are compared to each other when ordered.
    versions may be compared or selected together is a property of the
    [set](#sets) or [range](#ranges) that holds them.
 
+## Limits
+
+A version is finite. Languages hold numbers and strings differently, so the
+bounds are part of the format: every implementation accepts the same input,
+and rejects the same input.
+
+1. A numeric identifier **MUST NOT** exceed `9007199254740991` (2^53 − 1). Up
+   to that value double-precision floating point represents every integer
+   exactly, so every language can hold and compare a version number with its
+   ordinary number type. The limit applies alike to major, minor, patch and
+   numeric pre-release identifiers.
+
+   Example: `9007199254740991.0.0` and `1.0.0-9007199254740991` are versions;
+   `9007199254740992.0.0` and `1.0.0-9007199254740992` are not.
+
+2. A build identifier has no numeric limit, because a build is not a count:
+   it is as likely to be a timestamp or a digest. A numeric build identifier
+   ([Precedence](#precedence), 5) **MUST** be compared exactly, however many
+   digits it has.
+
+   Example: `1.0.0+9007199254740992 < 1.0.0+9007199254740993`
+
+3. A version or a [range](#ranges) **MUST NOT** be longer than 256 characters.
+   The limit covers the whole string as written, including a
+   [context](#context) and its `@`.
+
+4. A range **MUST** be rejected when a number written in it exceeds the limit
+   in rule 1, and when [desugaring](#advanced-range-syntax) it would need one
+   that does. `^9007199254740991.0.0` would desugar to an upper bound of
+   `<9007199254740992.0.0-0`, which cannot be written, so it is not a range.
+
+5. Input beyond these limits is invalid. An implementation **MUST NOT**
+   truncate, round or wrap it to make it fit.
+
 ## Sets
 
 A **Set** is a collection of versions. Sets are how the ecosystem actually
@@ -170,18 +205,25 @@ can talk about *groups* of versions, not just one at a time.
    contain only versions sharing that context.
 3. Fixing any single identifier (`MAJOR`, `MINOR`, `PATCH`, `PRE-RELEASE` or
    `BUILD`) partitions a set into **Subsets**.
-4. A Set **MUST NOT** contain two versions of equal [precedence](#precedence).
-   Versions that differ in their build are distinct versions with distinct
-   precedence ([Versions](#versions), 11), so `3.2.1` and `3.2.1+build.123`
-   **MAY** both be members.
+4. A Set **MUST NOT** contain the same version twice: two members that share
+   a [context](#context) and have equal [precedence](#precedence). Versions
+   that differ in their build are distinct versions with distinct precedence
+   ([Versions](#versions), 11), so `3.2.1` and `3.2.1+build.123` **MAY** both
+   be members. Versions of different contexts are distinct whatever their
+   numbers, because context is identity ([Precedence](#precedence), 6), so
+   `react@1.2.3` and `express@1.2.3` **MAY** both be members; a version with
+   no context and a version with one are of different contexts.
 5. An **Unordered Set** imposes no ordering; an **Ordered Set** **MUST** be
-   sorted by precedence.
+   sorted by precedence. Members of equal precedence, which can only be
+   versions of different contexts, have no defined order among themselves.
 
 Examples:
 
 - Valid set: `5.6.7, 3.2.1+build.123, 3.2.1, 4.0.0, 1.16.3, 0.9.8`
 - Invalid set: `3.2.1, 3.2.1`
 - Valid set: `3.2.1, 3.2.1+build.123`
+- Valid set: `react@1.2.3, express@1.2.3`
+- Invalid set: `react@1.2.3, react@1.2.3`
 - Ordered set: `0.9.8, 1.16.3, 3.2.1, 3.2.1+build.123, 4.0.0, 5.6.7`
 - Unordered set: `5.6.7, 3.2.1+build.123, 3.2.1, 4.0.0, 1.16.3, 0.9.8`
 - Normal versions only: `0.9.8, 1.16.3, 3.2.1, 4.0.0, 5.6.7`
@@ -272,6 +314,12 @@ from `1.2.9` to `2.0.0`: `1.2.10` is not greater than the range (`2.0.1`
 satisfies, which is higher), not less than it (`1.2.8` satisfies, which is
 lower), and does not satisfy it. Test membership directly.
 
+A range is valid only if every comparator in it is. An implementation
+**MUST** reject a range that contains anything it cannot read as a comparator,
+and **MUST NOT** skip that part and evaluate the rest: `>=1.2, <1.5` is not a
+range, and it is not `<1.5.0` either. An invalid range is satisfied by no
+version.
+
 A range **MAY** carry a [context](#context) the same way a version does
 (`npm:react@^18.0.0`). A context-scoped range selects from the
 [contextual set](#contextual-sets) of that context: a version of another
@@ -308,8 +356,11 @@ joined by whitespace to form a *comparator set*, satisfied by the
   `1.1.0`.
 
 The operator **MAY** be omitted, in which case `=` is implied: `1.2.3` is
-`=1.2.3`. A partial version after an operator stands for the whole tuple it
-names, so the comparator applies to all of it:
+`=1.2.3`. Whitespace **MAY** separate an operator from its version, so
+`>= 1.2.7` is `>=1.2.7`, and likewise after `~`, `~>` and `^`. Nothing else
+may come between them: `> =1.2.7` is not a comparator. A partial version
+after an operator stands for the whole tuple it names, so the comparator
+applies to all of it:
 
 - `>1` := `>=2.0.0`; it matches `2.0.0` and `3.1.0`, but not `1.0.1` or
   `1.1.0`.

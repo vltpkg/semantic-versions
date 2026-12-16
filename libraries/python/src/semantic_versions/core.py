@@ -68,10 +68,10 @@ def _safe(n: str) -> bool:
 
 
 def _pre_safe(pre: str) -> bool:
-    # The JavaScript reference requires numeric pre-release identifiers to be
-    # below MAX_SAFE_INTEGER.
+    # Numeric pre-release identifiers have the same limit as major, minor and
+    # patch: at most MAX_SAFE_INTEGER.
     for i in pre.split("."):
-        if len(i) >= 16 and i.isdigit() and int(i) >= MAX_SAFE_INTEGER:
+        if len(i) >= 16 and i.isdigit() and int(i) > MAX_SAFE_INTEGER:
             return False
     return True
 
@@ -468,6 +468,8 @@ def _hyphen(a: _Partial, b: _Partial) -> List[Comparator]:
 
 _PREFIXES = (">=", "<=", ">", "<", "=")
 _OPERATORS = frozenset(("<", "<=", ">", ">=", "=", "~", "~>", "^"))
+# What a partial begins with: a digit or a wildcard.
+_PARTIAL_START = frozenset("0123456789xX*")
 
 
 def _comparator_token(tok: str, raw: str) -> List[Comparator]:
@@ -530,7 +532,8 @@ def _parse_set(s: str, raw: str) -> _Set:
         i, n = 0, len(tokens)
         while i < n:
             # `>= 1.2.3`, `~ 1.2`: an operator separated from its version.
-            if tokens[i] in _OPERATORS and i + 1 < n:
+            # Only a partial may follow, so `> =1.2.3` is not `>=1.2.3`.
+            if tokens[i] in _OPERATORS and i + 1 < n and tokens[i + 1][0] in _PARTIAL_START:
                 comps.extend(_comparator_token(tokens[i] + tokens[i + 1], raw))
                 i += 2
             else:
@@ -538,6 +541,13 @@ def _parse_set(s: str, raw: str) -> _Set:
                 i += 1
         if not comps:
             comps = [ANY]
+
+    # Desugaring adds one to a part (`^1.2.3` is `<2.0.0-0`). A bound that would
+    # need a number above the limit cannot be written, so the range is invalid.
+    for c in comps:
+        v = c.version
+        if v is not None and max(v.major, v.minor, v.patch) > MAX_SAFE_INTEGER:
+            raise InvalidRange(f"range component too large: {raw!r}")
 
     out = _Set()
     out.universal_pre = universal_pre

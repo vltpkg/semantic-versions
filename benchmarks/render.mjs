@@ -8,11 +8,13 @@ export const CATEGORIES = [
   ['precedence', 'Precedence', 'Major, minor, patch and pre-release ordering'],
   ['build-precedence', 'Build precedence', 'A build ranks above its release: `1.0.0 < 1.0.0+b`'],
   ['ranges', 'Ranges', 'Comparators, `||`, x-ranges, `~`, `^`, hyphen ranges'],
+  ['invalid-range', 'Invalid ranges', 'Rejects `>=1.2, <1.5`, `~=1.4`, `^1.2.3 latest` whole'],
   ['approximate', 'Approximate ranges', 'The pessimistic operator `~>`'],
   ['prerelease-channels', 'Pre-release channels', '`^1.0.0-rc` admits `rc.*`, never `beta`'],
   ['prerelease-wildcards', 'Pre-release wildcards', '`X.Y.Z-*` and `*-*` opt in explicitly'],
   ['build-channels', 'Build channels', '`^1.0.0+win` admits `+win.*` builds only'],
   ['context', 'Contexts', '`npm:react@18.2.0`, `npm:react@^18`'],
+  ['limits', 'Limits', 'Numbers up to 2^53 − 1, strings up to 256 characters'],
 ]
 
 // Pipes must be escaped inside Markdown table cells, even within code spans.

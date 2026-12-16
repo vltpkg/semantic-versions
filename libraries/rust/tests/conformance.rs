@@ -104,15 +104,19 @@ fn desugar() {
     let mut failures = Vec::new();
     for c in cases("desugar") {
         let input = s(&c, "input");
-        let output = s(&c, "output");
+        let got = valid_range(&input);
+        // An `output` of null marks an input that is not a range.
+        let Some(output) = c["output"].as_str() else {
+            if got.is_some() {
+                failures.push(format!("{input:?}: expected to be invalid, got {got:?}"));
+            }
+            continue;
+        };
         let accept: Vec<String> = c["accept"]
             .as_array()
             .map(|a| a.iter().map(|x| x.as_str().unwrap().to_string()).collect())
             .unwrap_or_default();
-        let got = valid_range(&input);
-        if got.as_deref() != Some(output.as_str())
-            && !got.as_ref().is_some_and(|g| accept.contains(g))
-        {
+        if got.as_deref() != Some(output) && !got.as_ref().is_some_and(|g| accept.contains(g)) {
             failures.push(format!("{input:?}: expected {output:?}, got {got:?}"));
         }
     }

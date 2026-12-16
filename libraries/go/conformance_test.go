@@ -64,8 +64,15 @@ func TestRanges(t *testing.T) {
 
 func TestDesugar(t *testing.T) {
 	for _, c := range load(t, "desugar") {
-		got, _ := ValidRange(str(c, "input"))
-		ok := got == str(c, "output")
+		got, valid := ValidRange(str(c, "input"))
+		// An output of null marks an input that is not a range.
+		if c["output"] == nil {
+			if valid {
+				t.Errorf("ValidRange(%q) = %q; want invalid", str(c, "input"), got)
+			}
+			continue
+		}
+		ok := valid && got == str(c, "output")
 		if acc, has := c["accept"].([]any); has {
 			for _, a := range acc {
 				ok = ok || got == a.(string)

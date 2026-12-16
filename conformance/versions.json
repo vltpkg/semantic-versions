@@ -528,6 +528,105 @@
       "valid": true,
       "context": "app",
       "version": "1.2.3-canary.1+sha.1a8c"
+    },
+    {
+      "category": "limits",
+      "input": "9007199254740991.9007199254740991.9007199254740991",
+      "valid": true,
+      "version": "9007199254740991.9007199254740991.9007199254740991",
+      "note": "2^53 - 1 is the largest number"
+    },
+    {
+      "category": "limits",
+      "input": "9007199254740992.0.0",
+      "valid": false,
+      "note": "2^53 is above the limit"
+    },
+    {
+      "category": "limits",
+      "input": "0.9007199254740992.0",
+      "valid": false,
+      "note": "2^53 is above the limit"
+    },
+    {
+      "category": "limits",
+      "input": "0.0.9007199254740992",
+      "valid": false,
+      "note": "2^53 is above the limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0-9007199254740991",
+      "valid": true,
+      "version": "1.0.0-9007199254740991",
+      "note": "numeric pre-release identifiers share the limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0-rc.9007199254740991",
+      "valid": true,
+      "version": "1.0.0-rc.9007199254740991",
+      "note": "numeric pre-release identifiers share the limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0-9007199254740992",
+      "valid": false,
+      "note": "numeric pre-release identifiers share the limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0-rc.9007199254740992",
+      "valid": false,
+      "note": "numeric pre-release identifiers share the limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0-9007199254740992a",
+      "valid": true,
+      "version": "1.0.0-9007199254740992a",
+      "note": "an alphanumeric identifier is not a number"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0+9007199254740992",
+      "valid": true,
+      "version": "1.0.0+9007199254740992",
+      "note": "build identifiers have no numeric limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0+9999999999999999999999999999999999999999",
+      "valid": true,
+      "version": "1.0.0+9999999999999999999999999999999999999999",
+      "note": "build identifiers have no numeric limit"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": true,
+      "version": "1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "note": "256 characters"
+    },
+    {
+      "category": "limits",
+      "input": "1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false,
+      "note": "257 characters"
+    },
+    {
+      "category": "limits",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1.0.0",
+      "valid": true,
+      "version": "1.0.0",
+      "context": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "note": "256 characters, context included"
+    },
+    {
+      "category": "limits",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1.0.0",
+      "valid": false,
+      "note": "257 characters, context included"
     }
   ]
 }

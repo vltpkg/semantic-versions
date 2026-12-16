@@ -38,6 +38,10 @@
                             | <identifier characters> <non-digit>
                             | <identifier characters> <non-digit> <identifier characters>
 
+; Limits (spec: Limits): a <numeric identifier> is at most 9007199254740991
+; (2^53 - 1), in <major>, <minor>, <patch> and a <pre-release identifier> alike.
+; A <build identifier> has no numeric limit. A <valid semver>, with its context
+; if it has one (see REFERENCE.bnf), is at most 256 characters.
 <numeric identifier> ::= "0"
                        | <positive digit>
                        | <positive digit> <digits>

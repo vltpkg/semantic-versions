@@ -125,7 +125,8 @@ export default function Page() {
           <h2 id="ranges">Ranges</h2>
           <p>
             A range-set is one or more comparator sets joined by <code>||</code>. Hyphen, x-range, tilde, caret and
-            approximate forms desugar to primitive comparators.
+            approximate forms desugar to primitive comparators. A string is a range only if the whole of it fits this
+            grammar: one that does not is <a href="/spec/#ranges">invalid as a whole</a>, and no part of it is read.
           </p>
           <p>
             This grammar descends from the range grammar Isaac Z. Schlueter published with{" "}
@@ -144,15 +145,17 @@ export default function Page() {
               Download RANGE.bnf
             </a>
           </div>
-          <Bnf copy>{`<range set>    ::= <range> ( <logical or> <range> ) *
+          <Bnf copy>{`<range set>    ::= ( " " ) * <range> ( <logical or> <range> ) * ( " " ) *
 
 <logical or>   ::= ( " " ) * "||" ( " " ) *
 
 <range>        ::= <hyphen>
-                 | <simple> ( " " <simple> ) *
+                 | <simple> ( <spaces> <simple> ) *
                  | ""
 
-<hyphen>       ::= <partial> " - " <partial>
+<spaces>       ::= ( " " ) +
+
+<hyphen>       ::= <partial> <spaces> "-" <spaces> <partial>
 
 <simple>       ::= <primitive>
                  | <partial>
@@ -160,15 +163,15 @@ export default function Page() {
                  | <approximate>
                  | <caret>
 
-<primitive>    ::= <operator> <partial>
+<primitive>    ::= <operator> ( " " ) * <partial>
 
 <operator>     ::= "<" | ">" | ">=" | "<=" | "="
 
-<tilde>        ::= "~" <partial>
+<tilde>        ::= "~" ( " " ) * <partial>
 
-<approximate>  ::= "~>" <partial>
+<approximate>  ::= "~>" ( " " ) * <partial>
 
-<caret>        ::= "^" <partial>
+<caret>        ::= "^" ( " " ) * <partial>
 
 <partial>      ::= <xr> [ "." <xr> [ "." <xr> <qualifier> ? ] ]
 
@@ -187,7 +190,7 @@ export default function Page() {
           </div>
           <Bnf copy>{`<comparator set> ::= <comparator> ( <whitespace> <comparator> ) *
 
-<comparator>     ::= <operator> <partial>
+<comparator>     ::= <operator> ( " " ) * <partial>
                    | <partial>
 
 <operator>       ::= "<" | ">" | ">=" | "<=" | "="

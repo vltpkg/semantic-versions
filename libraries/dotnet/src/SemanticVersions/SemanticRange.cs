@@ -477,6 +477,9 @@ public sealed class SemanticRange
 
     private static bool IsOperator(string s) => s is "<" or "<=" or ">" or ">=" or "=" or "~" or "~>" or "^";
 
+    // A partial begins with a digit or a wildcard. Only a partial may follow an operator that stands alone.
+    private static bool StartsPartial(string s) => Scan.IsDigit(s[0]) || s[0] is 'x' or 'X' or '*';
+
     private static Set? ParseSet(string s)
     {
         bool universal = false;
@@ -508,9 +511,9 @@ public sealed class SemanticRange
         {
             for (int i = 0; i < tokens.Count; i++)
             {
-                // ">= 1.2.3", "~ 1.2": an operator separated from its version.
+                // ">= 1.2.3", "~ 1.2": an operator separated from its version. "> =1.2.3" is not ">=1.2.3".
                 bool ok;
-                if (IsOperator(tokens[i]) && i + 1 < tokens.Count)
+                if (IsOperator(tokens[i]) && i + 1 < tokens.Count && StartsPartial(tokens[i + 1]))
                 {
                     ok = ComparatorToken(tokens[i] + tokens[i + 1], comps);
                     i++;
@@ -522,6 +525,13 @@ public sealed class SemanticRange
                 if (!ok) return null;
             }
             if (comps.Count == 0) comps.Add(Comparator.Any);
+        }
+
+        // Desugaring adds one to a part ("^1.2.3" is "<2.0.0-0"). A bound that would need a number
+        // above the limit cannot be written, so the range is invalid.
+        foreach (var c in comps)
+        {
+            if (c.Version is { } v && Math.Max(v.Major, Math.Max(v.Minor, v.Patch)) > Scan.MaxSafeInteger) return null;
         }
 
         // A comparator that can match nothing makes the whole set match nothing.

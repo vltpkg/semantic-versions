@@ -163,3 +163,33 @@ test('prerelease channels', (t) => {
   t.notOk(satisfies('2.5.0-beta', '*-* <2.0.0'), 'bounded *-* still respects the ceiling')
   t.end()
 })
+
+// A range fails closed: a token that is not a comparator makes the whole range
+// invalid. Reading the rest would select more than the author wrote.
+test('an unreadable comparator invalidates the whole range', (t) => {
+  const invalid = [
+    '>=1.2, <1.5',
+    '>=1.0.0 <2.0.0 !=1.5.0',
+    '>=1.0.0 foo',
+    '^1.2.3 latest',
+    '>=1.0.0 <2.0.0 || garbage',
+    '~=1.4',
+    '==1.4.*',
+    'v1.2',
+    '> =1.2.3',
+    '1.2.3 - 2.0.0 <3'
+  ]
+  for (const range of invalid) {
+    t.throws(() => new Range(range), TypeError, `${range} is not a range`)
+  }
+  t.throws(() => new Range('>=1.0.0 foo'), { message: /Invalid Version Range: >=1\.0\.0 foo \(Invalid comparator: foo\)/ },
+    'the error names the comparator that failed')
+  t.notOk(satisfies('0.1.0', '>=1.2, <1.5'), 'an invalid range is satisfied by nothing')
+  t.notOk(satisfies('1.5.0', '>=1.0.0 <2.0.0 !=1.5.0'), 'an invalid range is satisfied by nothing')
+
+  // Whitespace may still separate an operator from its partial.
+  t.equal(new Range('>= 1.2.3').range, '>=1.2.3')
+  t.equal(new Range('~> 1.2').range, '>=1.2.0 <2.0.0-0')
+  t.equal(new Range('>=1.0.0 ||').range, '', 'an empty comparator set matches any version')
+  t.end()
+})

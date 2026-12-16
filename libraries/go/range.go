@@ -517,6 +517,17 @@ func isOperator(s string) bool {
 	return false
 }
 
+// startsPartial reports whether a token begins a partial: a digit or a
+// wildcard. Only a partial may follow an operator that stands alone, so
+// "> =1.2.3" is not ">=1.2.3".
+func startsPartial(s string) bool {
+	if s == "" {
+		return false
+	}
+	c := s[0]
+	return c-'0' <= 9 || c == 'x' || c == 'X' || c == '*'
+}
+
 func sameComparator(a, b Comparator) bool {
 	if a.Op != b.Op || a.Any != b.Any {
 		return false
@@ -560,7 +571,7 @@ func parseSet(s string) (set, error) {
 		var err error
 		for i := 0; i < len(tokens); i++ {
 			// ">= 1.2.3", "~ 1.2": an operator separated from its version.
-			if isOperator(tokens[i]) && i+1 < len(tokens) {
+			if isOperator(tokens[i]) && i+1 < len(tokens) && startsPartial(tokens[i+1]) {
 				comps, err = comparatorToken(tokens[i]+tokens[i+1], comps)
 				i++
 			} else {
@@ -575,6 +586,14 @@ func parseSet(s string) (set, error) {
 		}
 	}
 
+	// Desugaring adds one to a part ("^1.2.3" is "<2.0.0-0"). A bound that
+	// would need a number above the limit cannot be written, so the range is
+	// invalid.
+	for _, c := range comps {
+		if v := c.Version; !c.Any && (v.Major > MaxSafeInteger || v.Minor > MaxSafeInteger || v.Patch > MaxSafeInteger) {
+			return st, ErrTooLarge
+		}
+	}
 	// A comparator that can match nothing makes the whole set match nothing.
 	for _, c := range comps {
 		if c.isNull() {

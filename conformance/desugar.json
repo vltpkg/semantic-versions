@@ -1,5 +1,5 @@
 {
-  "description": "Advanced range syntax and its primitive comparators, from the specification. `output` is the desugared range as the spec writes it; `accept` lists equivalent forms (a redundant `>=0.0.0` lower bound may be omitted).",
+  "description": "Advanced range syntax and its primitive comparators, from the specification. `output` is the desugared range as the spec writes it; `accept` lists equivalent forms (a redundant `>=0.0.0` lower bound may be omitted). An `output` of `null` means the input is not a range: an implementation must reject it whole, not read part of it.",
   "cases": [
     {
       "category": "ranges",
@@ -218,6 +218,618 @@
       "input": "1.2.3+win - 2.0.0+linux",
       "output": ">=1.2.3+win <=2.0.0+linux",
       "note": "a hyphen endpoint keeps its build as that endpoint's channel"
+    },
+    {
+      "category": "ranges",
+      "input": "",
+      "output": "*",
+      "note": "an empty comparator set matches any version"
+    },
+    {
+      "category": "ranges",
+      "input": "*",
+      "output": "*",
+      "note": "an empty comparator set matches any version"
+    },
+    {
+      "category": "ranges",
+      "input": ">=1.0.0 ||",
+      "output": "*",
+      "note": "an empty comparator set matches any version"
+    },
+    {
+      "category": "ranges",
+      "input": ">= 1.2.3",
+      "output": ">=1.2.3",
+      "note": "whitespace may separate an operator from its partial, and surround comparators"
+    },
+    {
+      "category": "ranges",
+      "input": "~> 1.2",
+      "output": ">=1.2.0 <2.0.0-0",
+      "note": "whitespace may separate an operator from its partial, and surround comparators"
+    },
+    {
+      "category": "ranges",
+      "input": "^ 1.2.3",
+      "output": ">=1.2.3 <2.0.0-0",
+      "note": "whitespace may separate an operator from its partial, and surround comparators"
+    },
+    {
+      "category": "ranges",
+      "input": "~ 1.2",
+      "output": ">=1.2.0 <1.3.0-0",
+      "note": "whitespace may separate an operator from its partial, and surround comparators"
+    },
+    {
+      "category": "ranges",
+      "input": "<   2.0.0",
+      "output": "<2.0.0",
+      "note": "whitespace may separate an operator from its partial, and surround comparators"
+    },
+    {
+      "category": "ranges",
+      "input": "  >=1.2.3   <2.0.0  ",
+      "output": ">=1.2.3 <2.0.0",
+      "note": "whitespace may separate an operator from its partial, and surround comparators"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.2, <1.5",
+      "output": null,
+      "note": "a comma is not a separator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.2,<1.5",
+      "output": null,
+      "note": "a comma is not a separator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 <2.0.0 !=1.5.0",
+      "output": null,
+      "note": "!= is not an operator"
+    },
+    {
+      "category": "invalid-range",
+      "input": "!=1.5.0",
+      "output": null,
+      "note": "!= is not an operator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 garbage <2.0.0",
+      "output": null,
+      "note": "every token must be a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 foo",
+      "output": null,
+      "note": "every token must be a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 && <2.0.0",
+      "output": null,
+      "note": "every token must be a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0; <2.0.0",
+      "output": null,
+      "note": "every token must be a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 | <2",
+      "output": null,
+      "note": "every token must be a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": "|",
+      "output": null,
+      "note": "every token must be a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": "latest",
+      "output": null,
+      "note": "a tag is not a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^1.2.3 latest",
+      "output": null,
+      "note": "a tag is not a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": "npm:react@latest",
+      "output": null,
+      "note": "a tag is not a comparator"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 <2.0.0 || garbage",
+      "output": null,
+      "note": "one invalid comparator set invalidates the whole range"
+    },
+    {
+      "category": "invalid-range",
+      "input": "garbage || >=1.0.0",
+      "output": null,
+      "note": "one invalid comparator set invalidates the whole range"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3 || 2.x || garbage",
+      "output": null,
+      "note": "one invalid comparator set invalidates the whole range"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~=1.4",
+      "output": null,
+      "note": "~= and == are not operators"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~=1.4.2",
+      "output": null,
+      "note": "~= and == are not operators"
+    },
+    {
+      "category": "invalid-range",
+      "input": "==1.4.*",
+      "output": null,
+      "note": "~= and == are not operators"
+    },
+    {
+      "category": "invalid-range",
+      "input": "==1.4.2",
+      "output": null,
+      "note": "~= and == are not operators"
+    },
+    {
+      "category": "invalid-range",
+      "input": "==1",
+      "output": null,
+      "note": "~= and == are not operators"
+    },
+    {
+      "category": "invalid-range",
+      "input": "v1.2.3",
+      "output": null,
+      "note": "no v prefix"
+    },
+    {
+      "category": "invalid-range",
+      "input": "v1.2",
+      "output": null,
+      "note": "no v prefix"
+    },
+    {
+      "category": "invalid-range",
+      "input": "=v1.2.3",
+      "output": null,
+      "note": "no v prefix"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=v1.2.3",
+      "output": null,
+      "note": "no v prefix"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^v1.2.3",
+      "output": null,
+      "note": "no v prefix"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~v1.2",
+      "output": null,
+      "note": "no v prefix"
+    },
+    {
+      "category": "invalid-range",
+      "input": "> =1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~ >1.2",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">==1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~>=1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^^1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^~1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~^1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^>=1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "<>1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "=<1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "=>1.2.3",
+      "output": null,
+      "note": "one operator, followed by a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "<",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "<=",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "=",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "~>",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.0.0 <",
+      "output": null,
+      "note": "an operator needs a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3 - 2.0.0 <3",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3 - 2.0.0 - 3.0.0",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3 -2.0.0",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3- 2.0.0",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "- 2.0.0",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3 -",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.2.3 - 2.0.0",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^1.2.3 - 2.0.0",
+      "output": null,
+      "note": "a hyphen range is exactly two partials"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3.4",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=1.2.3.4 <2",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "^1.2.3.4",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "01.2.3",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.02",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": ">=01.2",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3-",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3+",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3-01",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2-rc",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1-rc",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2+build",
+      "output": null,
+      "note": "not a partial"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.0-*",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1-*",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "invalid-range",
+      "input": "*-rc",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "invalid-range",
+      "input": "x-*",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3-rc.*",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "invalid-range",
+      "input": "1.2.3-*.1",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "invalid-range",
+      "input": "*-*-*",
+      "output": null,
+      "note": "the pre-release wildcard is a whole pre-release on a full tuple"
+    },
+    {
+      "category": "limits",
+      "input": ">=9007199254740991.9007199254740991.9007199254740991",
+      "output": ">=9007199254740991.9007199254740991.9007199254740991",
+      "note": "2^53 - 1 is the largest number"
+    },
+    {
+      "category": "limits",
+      "input": "<9007199254740991.0.0",
+      "output": "<9007199254740991.0.0",
+      "note": "2^53 - 1 is the largest number"
+    },
+    {
+      "category": "limits",
+      "input": ">=9007199254740992.0.0",
+      "output": null,
+      "note": "2^53 is above the limit"
+    },
+    {
+      "category": "limits",
+      "input": "*.9007199254740992",
+      "output": null,
+      "note": "a number above the limit is invalid wherever it is written"
+    },
+    {
+      "category": "limits",
+      "input": "1.2.x-9007199254740992",
+      "output": null,
+      "note": "a number above the limit is invalid wherever it is written"
+    },
+    {
+      "category": "limits",
+      "input": "^9007199254740991.0.0",
+      "output": null,
+      "note": "the upper bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": "~1.9007199254740991.0",
+      "output": null,
+      "note": "the upper bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": "^0.0.9007199254740991",
+      "output": null,
+      "note": "the upper bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": "9007199254740991.x",
+      "output": null,
+      "note": "the upper bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": ">9007199254740991",
+      "output": null,
+      "note": "the lower bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": "<=9007199254740991",
+      "output": null,
+      "note": "the upper bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": "1.2.3 - 9007199254740991",
+      "output": null,
+      "note": "the upper bound would need 2^53"
+    },
+    {
+      "category": "limits",
+      "input": ">=1.0.0-9007199254740991",
+      "output": ">=1.0.0-9007199254740991",
+      "note": "numeric pre-release identifiers share the limit"
+    },
+    {
+      "category": "limits",
+      "input": ">=1.0.0-9007199254740992",
+      "output": null,
+      "note": "numeric pre-release identifiers share the limit"
+    },
+    {
+      "category": "limits",
+      "input": ">=1.0.0+9007199254740992",
+      "output": ">=1.0.0+9007199254740992",
+      "note": "build identifiers have no numeric limit"
+    },
+    {
+      "category": "limits",
+      "input": ">=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": ">=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "note": "256 characters"
+    },
+    {
+      "category": "limits",
+      "input": ">=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": null,
+      "note": "257 characters"
+    },
+    {
+      "category": "limits",
+      "input": "npm:react@>=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": ">=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "note": "256 characters, context included"
+    },
+    {
+      "category": "limits",
+      "input": "npm:react@>=1.0.0+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": null,
+      "note": "257 characters, context included"
     }
   ]
 }

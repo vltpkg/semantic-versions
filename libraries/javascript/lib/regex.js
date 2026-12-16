@@ -55,62 +55,24 @@ const BUILD = re(EX_BUILD)
 // build metadata.
 const EX_FULL = '(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?'
 const FULL = re(`^${EX_FULL}$`)
+
+// ## Operator and comparator
+// A primitive comparator: an optional operator and a full version, or "" for
+// "any version".
 const EX_GTLT = '((?:<|>)?=?)'
-const GTLT = re(EX_GTLT)
-
-// Something like "2.*" or "1.2.x".
-// Note that "x.x" is a valid xRange identifer, meaning "any version"
-// Only the first item is strictly required.
-const EX_XRANGEIDENTIFIER = `${EX_NUMERICIDENTIFIER}|x|X|\\*`
-const XRANGEIDENTIFIER = re(EX_XRANGEIDENTIFIER)
-const EX_XRANGEPLAIN = `[v=\\s]*(${EX_XRANGEIDENTIFIER})(?:\\.(${EX_XRANGEIDENTIFIER})(?:\\.(${EX_XRANGEIDENTIFIER})(?:${EX_PRERELEASE})?${EX_BUILD}?)?)?`
-const XRANGEPLAIN = re(EX_XRANGEPLAIN)
-const EX_XRANGE = `^${EX_GTLT}\\s*${EX_XRANGEPLAIN}$`
-const XRANGE = re(EX_XRANGE)
-
-// Tilde ranges.
-// Meaning is "reasonably at or greater than"
-// `~` is the tilde; `~>` is the approximate (pessimistic) operator, which
-// differs from the tilde for two-part versions, so the operator is captured.
-const EX_LONETILDE = '(~>?)'
-const LONETILDE = re(EX_LONETILDE)
-const EX_TILDE = `^${EX_LONETILDE}${EX_XRANGEPLAIN}$`
-const TILDE = re(EX_TILDE)
-
-// match tilde whitespace `~ 1.2.3`, `~> 1.2`
-const EX_TILDETRIM = `(\\s*)${EX_LONETILDE}\\s+`
-const TILDETRIM = re(EX_TILDETRIM)
-
-// Caret ranges.
-// Meaning is "at least and backwards compatible with"
-const EX_LONECARET = '(?:\\^)'
-const LONECARET = re(EX_LONECARET)
-const EX_CARETTRIM = `(\\s*)${EX_LONECARET}\\s+`
-const CARETTRIM = re(EX_CARETTRIM)
-const EX_CARET = `^${EX_LONECARET}${EX_XRANGEPLAIN}$`
-const CARET = re(EX_CARET)
-
-// A simple gt/lt/eq thing, or just "" to indicate "any version"
 const EX_COMPARATOR = `^${EX_GTLT}\\s*(${EX_FULL})$|^$`
 const COMPARATOR = re(EX_COMPARATOR)
 
-// match comparator whitespace `> 1.2.3`
-const EX_COMPARATORTRIM = `(\\s*)${EX_GTLT}\\s*(${EX_FULL}|${EX_XRANGEPLAIN})`
-const COMPARATORTRIM = re(EX_COMPARATORTRIM)
-
-// `1.2.3 - 1.2.4`
-const EX_HYPHENRANGE = `^\\s*(${EX_XRANGEPLAIN})\\s+-\\s+(${EX_XRANGEPLAIN})\\s*$`
-const HYPHENRANGE = re(EX_HYPHENRANGE)
-
-// Wildcard ranges basically just allow anything at all.
-const EX_WILDCARD = '(<|>)?=?\\s*\\*'
-const WILDCARD = re(EX_WILDCARD)
-
-// >=0.0.0 is like a wildcard
-const EX_GTE0 = '^\\s*>=\\s*0\\.0\\.0\\s*$'
-const GTE0 = re(EX_GTE0)
-const EX_GTE0PRE = '^\\s*>=\\s*0\\.0\\.0-0\\s*$'
-const GTE0PRE = re(EX_GTE0PRE)
+// ## Partial (range grammar)
+// `<xr> [ "." <xr> [ "." <xr> <qualifier>? ] ]` from RANGE.bnf, anchored at
+// both ends: one to three parts, each a numeric identifier or a wildcard
+// (`x`, `X`, `*`), with a pre-release and/or build only after the third.
+// Nothing may come before or after it, so `v1.2`, `=1.2` and `1.2.3.4` are
+// not partials. A range is parsed token by token against this, and a token
+// that does not match makes the whole range invalid.
+const EX_XRANGEIDENTIFIER = `${EX_NUMERICIDENTIFIER}|x|X|\\*`
+const EX_PARTIAL = `^(${EX_XRANGEIDENTIFIER})(?:\\.(${EX_XRANGEIDENTIFIER})(?:\\.(${EX_XRANGEIDENTIFIER})${EX_PRERELEASE}?${EX_BUILD}?)?)?$`
+const PARTIAL = re(EX_PARTIAL)
 
 // ## Pre-release wildcards (range grammar only)
 // A pre-release admits versions into a range as a *channel* — a prefix filter
@@ -144,22 +106,8 @@ export {
   BUILDIDENTIFIER,
   BUILD,
   FULL,
-  GTLT,
-  XRANGEIDENTIFIER,
-  XRANGEPLAIN,
-  XRANGE,
-  LONETILDE,
-  TILDETRIM,
-  TILDE,
-  LONECARET,
-  CARETTRIM,
-  CARET,
   COMPARATOR,
-  COMPARATORTRIM,
-  HYPHENRANGE,
-  WILDCARD,
-  GTE0,
-  GTE0PRE,
+  PARTIAL,
   STARPRE,
   TUPLEPRE
 }

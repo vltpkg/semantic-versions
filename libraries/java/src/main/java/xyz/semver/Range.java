@@ -482,6 +482,12 @@ public final class Range {
         };
     }
 
+    /** A partial begins with a digit or a wildcard. Only a partial may follow an operator that stands alone. */
+    private static boolean startsPartial(String s) {
+        char c = s.charAt(0);
+        return (c >= '0' && c <= '9') || c == 'x' || c == 'X' || c == '*';
+    }
+
     private static List<String> fields(String s) {
         List<String> out = new ArrayList<>(4);
         int i = 0, n = s.length();
@@ -521,8 +527,8 @@ public final class Range {
             hyphen(partial(tokens.get(0)), partial(tokens.get(2)), comps);
         } else {
             for (int i = 0; i < tokens.size(); i++) {
-                // ">= 1.2.3", "~ 1.2": an operator separated from its version.
-                if (isOperator(tokens.get(i)) && i + 1 < tokens.size()) {
+                // ">= 1.2.3", "~ 1.2": an operator separated from its version. "> =1.2.3" is not ">=1.2.3".
+                if (isOperator(tokens.get(i)) && i + 1 < tokens.size() && startsPartial(tokens.get(i + 1))) {
                     comparatorToken(tokens.get(i) + tokens.get(i + 1), comps);
                     i++;
                 } else {
@@ -530,6 +536,15 @@ public final class Range {
                 }
             }
             if (comps.isEmpty()) comps.add(Comparator.ANY);
+        }
+
+        // Desugaring adds one to a part ("^1.2.3" is "<2.0.0-0"). A bound that would need a number
+        // above the limit cannot be written, so the range is invalid.
+        for (Comparator c : comps) {
+            Version v = c.version;
+            if (v != null && Math.max(v.major(), Math.max(v.minor(), v.patch())) > Identifiers.MAX_SAFE_INTEGER) {
+                throw Identifiers.Syntax.INSTANCE;
+            }
         }
 
         // A comparator that can match nothing makes the whole set match nothing.

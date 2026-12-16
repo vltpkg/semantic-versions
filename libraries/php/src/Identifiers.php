@@ -27,11 +27,11 @@ final class Identifiers
         return \strlen($n) < 16 || (\strlen($n) === 16 && $n <= '9007199254740991');
     }
 
-    /** The JavaScript reference requires numeric pre-release identifiers below MAX_SAFE_INTEGER. */
+    /** Numeric pre-release identifiers have the same limit as major, minor and patch: at most MAX_SAFE_INTEGER. */
     public static function preSafe(string $pre): bool
     {
         foreach (explode('.', $pre) as $id) {
-            if (\strlen($id) >= 16 && ctype_digit($id) && (\strlen($id) > 16 || $id >= '9007199254740991')) {
+            if (\strlen($id) >= 16 && ctype_digit($id) && (\strlen($id) > 16 || $id > '9007199254740991')) {
                 return false;
             }
         }

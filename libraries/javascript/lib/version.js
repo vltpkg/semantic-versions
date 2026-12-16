@@ -64,8 +64,9 @@ const scan = (s, version) => {
 }
 
 // Dot-separated identifiers from `i` into `out`. Pre-release identifiers that
-// are all digits must not have a leading zero and become numbers; build
-// identifiers stay strings exactly as written.
+// are all digits must not have a leading zero, must not exceed
+// MAX_SAFE_INTEGER (the same limit as major, minor and patch) and become
+// numbers; build identifiers stay strings exactly as written.
 const scanIdentifiers = (s, i, out, pre, version) => {
   const len = s.length
   for (;;) {
@@ -83,7 +84,7 @@ const scanIdentifiers = (s, i, out, pre, version) => {
         throw new TypeError('Invalid pre-release version: Numbers MUST NOT begin with a leading zero')
       }
       const num = +id
-      if (!(num >= 0 && num < MAX_SAFE_INTEGER)) {
+      if (!(num >= 0 && num <= MAX_SAFE_INTEGER)) {
         throw new TypeError('Invalid pre-release version: Numbers MUST be safe integers')
       }
       out.push(num)
@@ -101,7 +102,7 @@ const scanIdentifiers = (s, i, out, pre, version) => {
 const isSpace = (c) => c === 32 || (c >= 9 && c <= 13) || c === 160 || c === 65279
 
 const validVersion = (version) => {
-  if (version && typeof version !== 'string') {
+  if (typeof version !== 'string') {
     throw new TypeError(`Invalid Version: ${version}`)
   }
   if (version.length > MAX_LENGTH) {
@@ -225,13 +226,14 @@ export class Version {
     // Split off an optional context (`npm:react@1.2.3`) before parsing the
     // version core. Context is identity, not ordering: it never participates in
     // precedence, so `version`/`raw` and every comparison stay on the bare core.
+    // The length limit covers the whole reference, context included.
+    validVersion(version)
     let context = null
     let rest = version
-    if (typeof version === 'string' && version.indexOf('@') !== -1) {
+    if (version.indexOf('@') !== -1) {
       ({ context, rest } = splitReference(version))
     }
     this.context = context
-    validVersion(rest)
     // Only pay for trim() when there is surrounding whitespace.
     const str = rest.length && (isSpace(rest.charCodeAt(0)) || isSpace(rest.charCodeAt(rest.length - 1)))
       ? rest.trim()
@@ -363,6 +365,15 @@ export class Version {
         break
       default:
         throw new TypeError(`Invalid release type: ${release}.`)
+    }
+    // Incrementing a number that is already at the limit has no result.
+    validMajor(this.major)
+    validMinor(this.minor)
+    validPatch(this.patch)
+    for (const id of this.prerelease) {
+      if (typeof id === 'number' && id > MAX_SAFE_INTEGER) {
+        throw new TypeError('Invalid pre-release version: Numbers MUST be safe integers')
+      }
     }
     this.raw = this.format()
     return this
