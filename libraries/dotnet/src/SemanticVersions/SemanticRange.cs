@@ -122,11 +122,14 @@ public sealed class SemanticRange
                 if (a == v.Major && b == v.Minor && c == v.Patch) return true;
             }
             // A pre-release is admitted only by a comparator that declares a channel on the same
-            // tuple whose identifiers it begins with.
+            // tuple whose identifiers it begins with. The channel is the comparator's pre-release
+            // without its trailing counter: "^1.0.0-rc.2" declares "rc", and its bound has already
+            // excluded "rc.1".
             foreach (var c in Comparators)
             {
                 var bound = c.Version;
-                if (bound is not null && bound.Prerelease.Length > 0 && bound.SameTuple(v) && Scan.StartsWith(v.Prerelease, bound.Prerelease))
+                if (bound is not null && bound.Prerelease.Length > 0 && bound.SameTuple(v)
+                    && Scan.StartsWith(v.Prerelease, Scan.PreChannel(bound.Prerelease)))
                     return true;
             }
             return false;

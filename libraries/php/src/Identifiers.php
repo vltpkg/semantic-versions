@@ -89,4 +89,15 @@ final class Identifiers
     {
         return $prefix === '' || $ids === $prefix || str_starts_with($ids, $prefix . '.');
     }
+
+    /**
+     * The channel a comparator's pre-release names: its identifiers without any trailing numeric
+     * ones. Those are a counter, which sets the comparator's bound and is not part of the channel's
+     * name. "rc.2" names "rc", "beta.2.4" names "beta", and "0" names the empty channel, which every
+     * pre-release of the tuple is on. Only trailing numbers are dropped: "rc.1.hotfix" names itself.
+     */
+    public static function preChannel(string $pre): string
+    {
+        return (string) preg_replace('/(?:(?:\\A|\\.)\\d+)+\\z/D', '', $pre);
+    }
 }

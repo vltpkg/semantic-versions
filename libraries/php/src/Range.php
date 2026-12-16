@@ -88,11 +88,14 @@ final class Range implements \Stringable
                 }
             }
             // A pre-release is admitted only by a comparator that declares a channel on the same
-            // tuple whose identifiers it begins with.
+            // tuple whose identifiers it begins with. The channel is the comparator's pre-release
+            // without its trailing counter: "^1.0.0-rc.2" declares "rc", and its bound has already
+            // excluded "rc.1".
             foreach ($comparators as $c) {
                 $b = $c->version;
                 if ($b !== null && $b->prerelease !== '' && $b->major === $v->major && $b->minor === $v->minor
-                    && $b->patch === $v->patch && Identifiers::startsWith($v->prerelease, $b->prerelease)) {
+                    && $b->patch === $v->patch
+                    && Identifiers::startsWith($v->prerelease, Identifiers::preChannel($b->prerelease))) {
                     return true;
                 }
             }

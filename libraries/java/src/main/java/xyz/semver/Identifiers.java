@@ -125,6 +125,22 @@ final class Identifiers {
         return Integer.compare(ea - i, eb - j);
     }
 
+    /**
+     * The channel a comparator's pre-release names: its identifiers without any trailing numeric
+     * ones. Those are a counter, which sets the comparator's bound and is not part of the channel's
+     * name. "rc.2" names "rc", "beta.2.4" names "beta", and "0" names the empty channel, which every
+     * pre-release of the tuple is on. Only trailing numbers are dropped: "rc.1.hotfix" names itself.
+     */
+    static String preChannel(String pre) {
+        int end = pre.length();
+        while (end > 0) {
+            int dot = pre.lastIndexOf('.', end - 1);
+            if (!isNumeric(pre, dot + 1, end)) break;
+            end = Math.max(dot, 0);
+        }
+        return pre.substring(0, end);
+    }
+
     /** Identifier-wise prefix: "rc" begins "rc.1" but not "rc1". */
     static boolean startsWith(String ids, String prefix) {
         return prefix.isEmpty()

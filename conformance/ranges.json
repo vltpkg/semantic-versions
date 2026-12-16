@@ -1393,7 +1393,8 @@
       "category": "prerelease-channels",
       "range": "^1.0.0-rc.2",
       "version": "1.0.0-rc.3",
-      "expected": false
+      "expected": true,
+      "note": "a later build on the rc channel"
     },
     {
       "category": "prerelease-channels",
@@ -1424,8 +1425,8 @@
       "category": "prerelease-channels",
       "range": "~1.2.3-beta.2",
       "version": "1.2.3-beta.3",
-      "expected": false,
-      "note": "a different sibling"
+      "expected": true,
+      "note": "a later build on the beta channel"
     },
     {
       "category": "prerelease-channels",
@@ -1474,7 +1475,8 @@
       "category": "prerelease-channels",
       "range": "~>1.2.3-alpha.1",
       "version": "1.2.3-alpha.2",
-      "expected": false
+      "expected": true,
+      "note": "a later build on the alpha channel"
     },
     {
       "category": "prerelease-wildcards",

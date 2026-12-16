@@ -139,9 +139,11 @@ impl Set {
             return true;
         }
         // A pre-release is admitted only by a comparator that declares a channel
-        // on the same tuple whose identifiers it begins with.
+        // on the same tuple whose identifiers it begins with. The channel is the
+        // comparator's pre-release without its trailing counter: `^1.0.0-rc.2`
+        // declares `rc`, and its bound has already excluded `rc.1`.
         self.comparators.iter().any(|c| match &c.version {
-            Some(b) if !b.pre().is_empty() && b.same_tuple(v) => v.pre().starts_with(b.pre()),
+            Some(b) if !b.pre().is_empty() && b.same_tuple(v) => v.pre().on_channel_of(b.pre()),
             _ => false,
         })
     }

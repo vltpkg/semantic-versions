@@ -153,6 +153,24 @@ internal static class Scan
         return c < 0 ? -1 : c > 0 ? 1 : 0;
     }
 
+    /// <summary>
+    /// The channel a comparator's pre-release names: its identifiers without any trailing numeric
+    /// ones. Those are a counter, which sets the comparator's bound and is not part of the channel's
+    /// name. "rc.2" names "rc", "beta.2.4" names "beta", and "0" names the empty channel, which every
+    /// pre-release of the tuple is on. Only trailing numbers are dropped: "rc.1.hotfix" names itself.
+    /// </summary>
+    public static string PreChannel(string pre)
+    {
+        int end = pre.Length;
+        while (end > 0)
+        {
+            int dot = pre.LastIndexOf('.', end - 1);
+            if (!IsNumeric(pre.AsSpan(dot + 1, end - dot - 1))) break;
+            end = Math.Max(dot, 0);
+        }
+        return pre[..end];
+    }
+
     /// <summary>Identifier-wise prefix: "rc" begins "rc.1" but not "rc1".</summary>
     public static bool StartsWith(string ids, string prefix) =>
         prefix.Length == 0 ||
