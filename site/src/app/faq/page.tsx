@@ -37,6 +37,7 @@ export default function Page() {
       </section>
       <div className="doc-layout">
         <aside className="toc reveal" aria-label="Questions">
+          <div className="toc-title">The name</div> <a href="#name">Why “Semantic Versions”?</a>{" "}
           <div className="toc-title">Common misconceptions</div>{" "}
           <a href="#package-json">“My package.json uses semver”</a>{" "}
           <a href="#official-standard">“semver.org is a standard”</a>{" "}
@@ -55,6 +56,27 @@ export default function Page() {
           <a href="#license">License</a>
         </aside>
         <article className="doc reveal">
+          <h2 id="the-name">The name</h2>
+          <h3 id="name">Why is it called “Semantic Versions”?</h3>
+          <p>
+            It started with a correction that kept needing to be made. People say their dependencies “use semver” when
+            what they have written is a range (<code>^1.2.0</code>, <code>~1.4</code>), and{" "}
+            <a href="#package-json">Semantic Versioning 2.0.0 does not define ranges</a>. What they are using is real
+            and useful; it just had no specification, and no name of its own.
+          </p>
+          <p>
+            So the name is deliberately particular. The original specification is <em>Semantic Versioning</em>; this one
+            is <em>Semantic Versions</em>. The names are close because the two documents are close: anything valid under
+            Semantic Versioning 2.0.0 is valid here. They are not the same because the documents are not the same, and a
+            tool that claims one should not be assumed to implement the other. Being pedantic counts here. A versioning
+            specification exists so that a name means one thing.
+          </p>
+          <p>
+            The hope is that the distinction stops mattering. Semantic Versions is kept close enough to Semantic
+            Versioning, and to what tools already do, that it can become what people mean when they say “semver”. That
+            is also why it is offered as the basis for <a href="/proposal/">Semantic Versioning 3.0.0</a>, if there is
+            enough interest in taking it upstream.
+          </p>
           <h2 id="misconceptions">Common misconceptions</h2>
           <h3 id="package-json">
             Aren’t the versions in my <code>package.json</code> “semver”?
