@@ -51,7 +51,7 @@ export function Bnf({ children, copy }: { children: string; copy?: boolean }) {
           Copy
         </button>
       ) : null}
-      <code data-hl="1">{highlight(children)}</code>
+      <code data-hl="1" translate="no">{highlight(children)}</code>
     </pre>
   );
 }
