@@ -510,10 +510,10 @@
     },
     {
       "category": "context",
-      "input": "go:golang.org/x/text@0.14.0",
+      "input": "pypi:flask@3.0.0",
       "valid": true,
-      "context": "go:golang.org/x/text",
-      "version": "0.14.0"
+      "context": "pypi:flask",
+      "version": "3.0.0"
     },
     {
       "category": "context",

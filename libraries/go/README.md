@@ -37,8 +37,8 @@ sv.ValidRange("~>1.2")                  // ">=1.2.0 <2.0.0-0", true
 
 // Contexts scope a version or range to an identity.
 react := sv.MustParseRange("npm:react@^18")
-react.Test(sv.MustParse("npm:react@18.2.0")) // true
-react.Test(sv.MustParse("go:react@18.2.0"))  // false
+react.Test(sv.MustParse("npm:react@18.2.0"))    // true
+react.Test(sv.MustParse("golang:react@18.2.0")) // false
 
 sv.MaxSatisfying([]string{"1.0.0", "1.9.0", "2.0.0"}, "^1") // "1.9.0", true
 ```
