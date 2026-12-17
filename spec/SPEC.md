@@ -37,10 +37,13 @@ Optional labels for a pre-release and build extend the format:
 
 2. A normal version number **MUST** take the form `X.Y.Z` where `X`, `Y` and `Z`
    are non-negative integers, and **MUST NOT** contain leading zeroes. `X` is the
-   major version, `Y` is the minor version, and `Z` is the patch version. Each
-   element **MUST** increase numerically. For instance: `1.9.0` → `1.10.0` →
-   `1.11.0`. The largest value an element may take is given in
-   [Limits](#limits).
+   major version, `Y` is the minor version, and `Z` is the patch version. An
+   element that is incremented **MUST** increase numerically. For instance:
+   `1.9.0` → `1.10.0` → `1.11.0`. An increment is counted from the version a
+   release is made from, which need not be the highest or the most recently
+   released, so an older line **MAY** continue after a newer one has begun:
+   `2.4.10` → `2.4.11` once `4.0.0` exists. The largest value an element may
+   take is given in [Limits](#limits).
 
 3. Once a versioned package has been released, the contents of that version
    **MUST NOT** be modified. Any modifications **MUST** be released as a new
