@@ -318,6 +318,27 @@ same string:
    whole. An implementation **MUST** reject it, and **MUST NOT** read a
    version or a range out of the rest.
 
+5. Two contexts are the same if and only if they are the same string. The
+   comparison is exact and case-sensitive. An implementation **MUST NOT** fold
+   case, treat one separator as another, supply or drop a source, or otherwise
+   normalize a context before comparing it. There is no default source, and a
+   source has no aliases.
+
+   Example: `npm:JSONStream` and `npm:jsonstream` are different contexts, and
+   so are `pypi:my-pkg` and `pypi:my_pkg`, `react` and `npm:react`, and
+   `golang:golang.org/x/text` and `go:golang.org/x/text`.
+
+6. Where an ecosystem treats several spellings as one name, exactly one of
+   them is the context: the spelling that ecosystem holds to be canonical.
+   Whoever writes a context **MUST** write that spelling. Any other is a
+   different context, not an alias, and matches nothing published under the
+   canonical one. This specification does not define the canonical spelling
+   for any source.
+
+   Example: PyPI compares names without regard to case and treats `-`, `_` and
+   `.` alike. Its normalized form is lowercase with `-`, so the context is
+   `pypi:flask`, not `pypi:Flask`.
+
 ### SubSets
 
 Fixing any one coordinate of a version yields a **subset** of `context@*`. Every
