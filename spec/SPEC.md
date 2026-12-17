@@ -111,6 +111,41 @@ Optional labels for a pre-release and build extend the format:
     `1.0.0+20130313144700`, `1.0.0-beta+exp.sha.5114f85`,
     `1.0.0+21AF26D3----117B344092BD`.
 
+### Publishers and implementations
+
+The rules above are of two kinds, and they bind different parties.
+
+Rules of **form** say what a version is: `X.Y.Z` and its pre-release and build
+labels (2, 10, 11). They are properties of the string, and anything can check
+them.
+
+Rules of **assignment** say how a version is chosen for a release: declaring a
+public API, choosing which position to increment and increasing it, resetting
+the lower positions to `0`, and leaving a released version unmodified (1 and 3
+to 9, and the increase that 2 asks for). They are requirements on the
+**publisher**, whoever chooses the version. Whether they were followed is not
+recorded in a version and cannot be recovered from one, nor reliably from the
+versions that happen to be published: a release may have been withdrawn, a set
+may be seen only in part, and no rule says which version a project starts at.
+A registry or a release tool, which holds the history at the moment a version
+is assigned, **MAY** refuse a release that breaks them.
+
+An **implementation** is anything that reads versions: parses, orders or
+matches them. It **MUST NOT** depend on the rules of assignment:
+
+1. Whether a string is a version, how two versions order and whether a version
+   satisfies a range **MUST** be determined from those strings alone, never
+   from which other versions exist or the order in which they were published.
+2. An implementation **MUST NOT** treat a version as invalid, or order or match
+   it differently, because it appears to break a rule of assignment.
+3. An implementation **MUST NOT** assume that a version exists because a rule
+   of assignment implies it. The bounds a range desugars to are bounds, not
+   versions.
+
+Example: `2.5.1` is a version whether or not `2.5.0` was ever published. It
+orders after `2.4.10` and before `2.6.0`, and satisfies `~2.5.0`, `^2.4.0` and
+`2.5.x`.
+
 ## Precedence
 
 Precedence refers to how versions are compared to each other when ordered.
