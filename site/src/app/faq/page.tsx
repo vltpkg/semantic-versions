@@ -208,11 +208,11 @@ export default function Page() {
             Why <strong>MUST</strong> minor and patch reset to <code>0</code>?
           </h3>
           <p>
-            Resetting keeps versions a single, well-defined total order and gives every line an unambiguous first
-            member: <code>2.5.0</code> is the start of the <code>2.5</code> series, and <code>2.0.0</code> is the start
-            of the <code>2.x</code> series. Tools that reason about “the first release of a minor” or that desugar
-            ranges (<code>~</code>, <code>^</code>, <code>~&gt;</code>) rely on this. A carried-forward counter like{" "}
-            <code>2.5.1</code> with no <code>2.5.0</code> breaks that assumption.
+            So that the number can be read. With the reset, incrementing has exactly one answer: after{" "}
+            <code>2.4.10</code> the next minor is <code>2.5.0</code> and the next major is <code>3.0.0</code>, with
+            nothing left for a publisher or a release tool to decide. Every line gets an unambiguous first member (
+            <code>2.5.0</code> starts the <code>2.5</code> series, <code>2.0.0</code> starts <code>2.x</code>), and a
+            patch above <code>0</code> always means a fix on top of an earlier release in that line.
           </p>
           <p>
             The rule constrains <em>carrying a lower-position counter forward</em>, not <em>skipping numbers</em>. You{" "}
@@ -222,13 +222,24 @@ export default function Page() {
             <code>0</code>.
           </p>
           <p>
-            This is also why Semantic Versions keeps <strong>MUST</strong> rather than relaxing it to{" "}
-            <strong>SHOULD</strong> (as proposed in{" "}
+            It is a rule for publishers, and nothing that reads versions can enforce it. A version carries no record of
+            how it was chosen: <code>2.5.1</code> with no <code>2.5.0</code> is also what you see when{" "}
+            <code>2.5.0</code> was withdrawn, when a mirror is incomplete, or when a project’s first release was{" "}
+            <code>2.5.1</code>. So the specification{" "}
+            <a href="/spec/#publishers-and-implementations">says who each rule binds</a>. An implementation{" "}
+            <strong>MUST</strong> order and match every version from the strings alone and <strong>MUST NOT</strong>{" "}
+            assume that <code>2.5.0</code> exists: <code>2.5.1</code> sorts between <code>2.4.10</code> and{" "}
+            <code>2.6.0</code> and satisfies <code>~2.5.0</code> either way. Only a registry or a release tool, which
+            holds the history when a version is assigned, is in a position to check.
+          </p>
+          <p>
+            The reason to keep <strong>MUST</strong> rather than relax it to <strong>SHOULD</strong> (as proposed in{" "}
             <a href="https://github.com/semver/semver/pull/393" target="_blank" rel="noopener">
               semver/semver#393
             </a>
-            ). A normative relaxation would fragment the ordering guarantees that existing Semantic Versioning 2.0.0
-            tooling depends on, for a gain you can already have by skipping the numbers you don't want.
+            ) is not that tools reading versions would break; they would not. It is that the sentence is Semantic
+            Versioning 2.0.0’s own, so following one specification here means following the other, and the relaxation
+            offers nothing you cannot already have by skipping the numbers you don’t want.
           </p>
           <h3 id="position-names">
             Why keep <code>MAJOR.MINOR.PATCH</code> instead of renaming to <code>BREAKING.FEATURE.FIX</code>?
