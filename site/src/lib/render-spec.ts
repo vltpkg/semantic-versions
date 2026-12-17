@@ -78,6 +78,17 @@ export function renderSpec(markdown: string): { html: string; toc: TocEntry[] } 
   md.renderer.rules.table_open = () => '<div class="doc-table-wrap">\n<table class="doc-table">\n';
   md.renderer.rules.table_close = () => "</table>\n</div>\n";
 
+  // Versions, ranges and grammar are not prose. `translate="no"` keeps them as
+  // written when a reader has the page machine-translated (the header's
+  // language menu, or a browser's own translation).
+  for (const rule of ["code_inline", "code_block", "fence"] as const) {
+    const render = md.renderer.rules[rule]!;
+    md.renderer.rules[rule] = (tokens, idx, options, env, self) => {
+      tokens[idx]!.attrSet("translate", "no");
+      return render(tokens, idx, options, env, self);
+    };
+  }
+
   // The page hero owns the title, so drop the leading `# …` line.
   const body = markdown.replace(/^#\s+[^\n]*\n+/, "");
   return { html: md.render(body), toc };
