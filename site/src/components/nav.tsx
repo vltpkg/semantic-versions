@@ -3,13 +3,14 @@
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
-import { Chevron, GitHubMark, MenuIcon, MenuToggleIcon, MoonIcon, SunIcon } from "@/components/icons";
-import { NAV, REPO, SPEC_MENU, SPEC_PATHS, isActive, isCurrent, type MenuItem } from "@/lib/site";
+import { CheckIcon, Chevron, GitHubMark, LanguagesIcon, MenuIcon, MenuToggleIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { LANGUAGES, NAV, REPO, SPEC_MENU, SPEC_PATHS, isActive, isCurrent, translateUrl, type MenuItem } from "@/lib/site";
 
 /*
- * The site header: brand, the Spec dropdown, the section links, the theme
- * toggle, the GitHub link and the mobile drawer. Rendered on the server like
- * everything else; the handlers below only add behaviour to the same markup.
+ * The site header: brand, the Spec dropdown, the section links, the language
+ * menu, the theme toggle, the GitHub link and the mobile drawer. Rendered on
+ * the server like everything else; the handlers below only add behaviour to
+ * the same markup.
  */
 export function Nav() {
   const pathname = usePathname();
@@ -17,7 +18,7 @@ export function Nav() {
   return (
     <header className="nav">
       <a className="brand" href="/" aria-label="semver.xyz home">
-        <span className="brand-word">
+        <span className="brand-word" translate="no">
           <span className="brand-name">semver</span>
           <span className="brand-tld">.xyz</span>
         </span>
@@ -27,6 +28,7 @@ export function Nav() {
         {NAV.map((n) => (
           <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} cta={n.cta} />
         ))}
+        <LanguageMenu pathname={pathname} />
         <ThemeToggle />
         <a href={REPO} className="nav-cta nav-cta-icon" target="_blank" rel="noopener" aria-label="GitHub repository" title="GitHub repository">
           <GitHubMark />
@@ -158,6 +160,80 @@ function SpecMenu({ pathname }: { pathname: string }) {
 }
 
 /*
+ * The language menu. The site is written in English; each entry is a plain
+ * link that hands the page being read to Google Translate, so there is nothing
+ * to generate and the links work without script. A click, Enter or Space opens
+ * the panel; Escape, a click outside or focus moving on closes it. Hidden on
+ * narrow screens, where the drawer carries the same choice as a select.
+ */
+function LanguageMenu({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [open]);
+
+  return (
+    <div
+      className={`lang-menu${open ? " open" : ""}`}
+      ref={ref}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          triggerRef.current?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget && !ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <button
+        ref={triggerRef}
+        className="lang-toggle"
+        type="button"
+        aria-label="Read in another language"
+        title="Read in another language"
+        aria-expanded={open}
+        aria-controls="lang-menu"
+        onClick={() => setOpen(!open)}
+      >
+        <LanguagesIcon />
+      </button>
+      <div className="nav-panel lang-panel" id="lang-menu" hidden={!open}>
+        <div className="lang-label">Read in another language</div>
+        <div className="lang-grid">
+          <span className="lang-item current" aria-current="true">
+            <span className="lang-name">English</span>
+            <CheckIcon />
+          </span>
+          {LANGUAGES.map((l) => (
+            <a key={l.code} className="lang-item" href={translateUrl(pathname, l.code)} hrefLang={l.code} rel="nofollow">
+              <span className="lang-name" lang={l.code} translate="no">
+                {l.name}
+              </span>
+              <span className="lang-english">{l.english}</span>
+            </a>
+          ))}
+        </div>
+        <div className="lang-footer">
+          <span>Machine translation · English is normative</span>
+          <a href={translateUrl(pathname)} rel="nofollow" aria-label="More languages">
+            More <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/*
  * The resolved theme is an explicit choice when there is one, otherwise the
  * OS preference, so the first click always flips to the opposite of what the
  * visitor is currently seeing. The icons swap in CSS from `data-theme`.
@@ -180,8 +256,10 @@ function ThemeToggle() {
 
 /*
  * The mobile nav drawer. The text links are hidden on narrow screens, so the
- * hamburger reveals them in a panel below the header. Closes on link click,
- * Escape, or when the viewport grows back to the desktop breakpoint.
+ * hamburger reveals them in a panel below the header, with the language menu
+ * as a select at the end (the bar has no room for another button). Closes on
+ * link click, Escape, or when the viewport grows back to the desktop
+ * breakpoint.
  */
 function MobileNav({ pathname, open, setOpen }: { pathname: string; open: boolean; setOpen: (open: boolean) => void }) {
   const m = SPEC_MENU;
@@ -231,6 +309,32 @@ function MobileNav({ pathname, open, setOpen }: { pathname: string; open: boolea
         {NAV.map((n) => (
           <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
         ))}
+        <div className="mobile-lang">
+          <label className="lang-label" htmlFor="mobile-lang">
+            Read in another language
+          </label>
+          <div className="lang-select">
+            <LanguagesIcon />
+            <select
+              id="mobile-lang"
+              translate="no"
+              value=""
+              onChange={(e) => {
+                if (e.target.value) window.location.assign(e.target.value);
+              }}
+            >
+              <option value="">English</option>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={translateUrl(pathname, l.code)} lang={l.code}>
+                  {l.name}
+                </option>
+              ))}
+              <option value={translateUrl(pathname)}>More languages…</option>
+            </select>
+            <Chevron />
+          </div>
+          <p className="lang-note">Machine translation by Google. English is the normative text.</p>
+        </div>
     </div>
   );
 }

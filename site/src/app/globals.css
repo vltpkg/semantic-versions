@@ -360,7 +360,7 @@ main > .wrap + .wrap { margin-top: 112px; }
 .btn-ghost:hover { background: var(--bg-2); border-color: var(--border-2); }
 .hero-actions .btn-primary::after { content: "→"; font-size: 1em; margin-right: -2px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn:focus-visible, .chip:focus-visible, .theme-toggle:focus-visible, .nav-toggle:focus-visible {
+.btn:focus-visible, .chip:focus-visible, .theme-toggle:focus-visible, .lang-toggle:focus-visible, .nav-toggle:focus-visible {
   outline: 2px solid var(--text); outline-offset: 2px;
 }
 
@@ -893,6 +893,57 @@ p code, .lead code, .caption code { background: var(--panel-2); padding: 1px 5px
 .nav-links .nav-panel .menu-footer:hover { color: var(--text); background: var(--bg-2); }
 .menu-footer svg { width: 14px; height: 14px; }
 .menu-footer span:last-child { margin-left: auto; }
+
+/* ---- Language menu ----
+   A round button beside the theme toggle. Its panel hangs from the right edge
+   of the header's links, so it never covers the page title. Every entry is a
+   link to Google Translate's copy of the page being read. */
+.nav-links { position: relative; }
+.lang-menu { display: flex; }
+.lang-toggle {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--bg);
+  color: var(--muted); cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.lang-toggle:hover { color: var(--text); border-color: var(--border-2); background: var(--bg-2); }
+.lang-menu.open .lang-toggle { color: var(--text); border-color: var(--border-2); background: var(--panel-2); }
+.lang-toggle svg { width: 15px; height: 15px; }
+.lang-panel { top: calc(100% + 11px); left: auto; right: 0; width: 392px; }
+.lang-label { display: block; padding: 10px 10px 9px; font: 400 0.8125rem/1 var(--pixel); color: var(--muted); }
+.lang-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.lang-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 10px; border-radius: 8px; font-size: 0.875rem; line-height: 1.3;
+  transition: background-color 0.12s ease;
+}
+a.lang-item:hover, a.lang-item:focus-visible, .lang-item.current { background: var(--bg-2); }
+a.lang-item:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.lang-name { font-weight: 500; }
+.lang-english { font-size: 0.75rem; color: var(--muted); }
+.lang-item svg { width: 14px; height: 14px; }
+.lang-footer {
+  display: flex; align-items: center; gap: 8px; margin: 6px -8px -8px; padding: 11px 18px;
+  border-top: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);
+}
+.lang-footer a { margin-left: auto; white-space: nowrap; }
+.nav-links .lang-footer a:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 880px) { .lang-menu { display: none; } }
+
+/* The same choice in the mobile drawer: a native select, so the phone's own
+   picker opens and the header bar keeps its four controls. */
+.mobile-lang { display: flex; flex-direction: column; }
+.mobile-lang .lang-label { padding: 16px 0 8px; }
+.lang-select { position: relative; color: var(--muted); }
+.lang-select select {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px;
+  padding: 0 40px; font: 500 0.9375rem/1 var(--font); color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+}
+.lang-select select:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.lang-select svg { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.lang-select .icon-languages { left: 13px; width: 16px; height: 16px; }
+.lang-select .nav-chevron { right: 13px; width: 14px; height: 14px; }
+.lang-note { margin-top: 8px; font-size: 0.8125rem; line-height: 1.45; color: var(--muted); }
 
 /* Compact page hero (interior pages) */
 .page-hero { max-width: var(--maxw); margin: 0 auto; padding: 72px 24px 44px; }

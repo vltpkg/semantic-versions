@@ -41,6 +41,39 @@ export const NAV: { href: string; label: string; cta?: boolean }[] = [
 
 export const SPEC_PATHS = [SPEC_MENU.featured.href, ...SPEC_MENU.items.map((i) => i.href), SPEC_MENU.footer.href];
 
+/**
+ * The header's "Read in another language" menu. The site is written in
+ * English and nothing is translated or stored here: each entry hands the page
+ * being read to Google Translate. `code` is the target language Google takes,
+ * `name` the language in its own script, `english` the gloss shown beside it.
+ */
+export type Language = { code: string; name: string; english: string };
+
+export const LANGUAGES: Language[] = [
+  { code: "zh-CN", name: "简体中文", english: "Chinese" },
+  { code: "ja", name: "日本語", english: "Japanese" },
+  { code: "ko", name: "한국어", english: "Korean" },
+  { code: "es", name: "Español", english: "Spanish" },
+  { code: "pt", name: "Português", english: "Portuguese" },
+  { code: "fr", name: "Français", english: "French" },
+  { code: "de", name: "Deutsch", english: "German" },
+  { code: "ru", name: "Русский", english: "Russian" },
+  { code: "it", name: "Italiano", english: "Italian" },
+  { code: "tr", name: "Türkçe", english: "Turkish" },
+  { code: "ar", name: "العربية", english: "Arabic" },
+];
+
+/**
+ * Google Translate's copy of one of this site's pages. With a `code` it opens
+ * in that language; without one Google picks the reader's own, and its toolbar
+ * offers every language it has.
+ */
+export function translateUrl(pathname: string, code?: string): string {
+  const path = pathname.replace(/index\.html$/, "").replace(/\/?$/, "/");
+  const target = code ? `&tl=${encodeURIComponent(code)}` : "";
+  return `https://translate.google.com/translate?sl=en${target}&u=${encodeURIComponent(SITE + path)}`;
+}
+
 /** Active-link state: a section link is active for every page beneath it. */
 export function isActive(pathname: string, href: string): boolean {
   const path = pathname.replace(/index\.html$/, "");
